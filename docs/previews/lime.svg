@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+  <rect width="900" height="420" fill="#0D151B"/>
+  <rect x="24" y="24" width="852" height="320" rx="10" fill="#141E26" stroke="#1E2C36"/>
+  <rect x="24" y="344" width="852" height="52" rx="0" fill="#141E26" stroke="#1E2C36"/>
+  <text x="48" y="72" font-family="DejaVu Sans Mono, monospace" font-size="28" fill="#EAF0EC">Lime Dark</text>
+  <text x="48" y="108" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#A0A0A0">i3 Lime Setup theme preview</text>
+  <rect x="48" y="140" width="180" height="42" rx="6" fill="#D2F04F"/>
+  <text x="68" y="167" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#1A1A1A">Focused</text>
+  <rect x="244" y="140" width="180" height="42" rx="6" fill="#1E2C36" stroke="#1E2C36"/>
+  <text x="264" y="167" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#EAF0EC">Window</text>
+  <rect x="440" y="140" width="180" height="42" rx="6" fill="#FF5C5C"/>
+  <text x="460" y="167" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#1A1A1A">Urgent</text>
+  <text x="48" y="240" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#D2F04F">$ i3-lime theme lime</text>
+  <text x="48" y="270" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#A0A0A0">bg #0D151B  accent #D2F04F  fg #EAF0EC</text>
+  <rect x="48" y="354" width="120" height="32" fill="#D2F04F"/>
+  <text x="66" y="375" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#1A1A1A">1: all</text>
+  <text x="186" y="375" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#A0A0A0">2: dev</text>
+  <text x="258" y="375" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#A0A0A0">3: sys</text>
+  <text x="330" y="375" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#A0A0A0">4: sec</text>
+  <text x="640" y="375" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#A0A0A0">FR  CPU  MEM  12:00</text>
+  <text x="820" y="375" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#D2F04F">⏻</text>
+</svg>

@@ -1,15 +1,14 @@
 # Changelog
 
-## 1.0.0 - 2026-12-20
+## 0.2.0 - 2026-12-20
+- CLI `i3-lime` complète (install/theme/login/doctor/check/update/rollback/bootstrap/new-theme).
+- Installation idempotente avec état (`~/.config/i3-lime-setup/install.env`), mode `--dry-run`, profils de paquets.
+- Support paquets: Debian/Ubuntu/Kali (apt), Arch (pacman), Fedora (dnf), openSUSE (zypper).
+- Menu thèmes rofi (`Super+Shift+T`) et lock screen synchronisé au thème actif.
+- Rofi power menu thémé.
+- Générateur de thèmes (`templates/` + `scripts/new-theme.sh`).
+- Previews SVG des thèmes (`docs/previews/`).
+- Bootstrap/rollback scripts, Makefile étendu, CI GitHub Actions, check renforcé.
 
-### Added
-- Initial public release of i3 Lime Setup.
-- One-command installer for i3wm desktop (Debian/Kali/Ubuntu, X11).
-- 7 themes: lime, nord, catppuccin, graphite, omarchy, apple-dark, apple-light.
-- Theme switcher CLI (`i3-lime theme`) and rofi theme menu (`Super+Shift+T`).
-- Theme-aware lock screen script (i3lock-color when available, i3lock fallback).
-- LightDM login screen setup (slick-greeter / lightdm-gtk-greeter).
-- Power menu, keyboard toggle (FR/US), touchpad natural scroll, screenshot shortcuts.
-- Profiles: minimal, laptop, dev, pentest.
-- Doctor/check scripts and GitHub Actions CI.
-- Backup/restore installer flow.
+## 0.1.0 - 2026-12-20
+- Setup i3 initial (config, thèmes, install/uninstall, README).

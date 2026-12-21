@@ -1,53 +1,44 @@
 # i3 Lime Setup
 
-Une configuration **i3wm** complète, propre et prête à l'emploi pour Linux (X11).  
-Un script installe tout, déploie la config, et te laisse choisir ton **thème** au moment de l'installation (ou plus tard).
+Setup **i3wm** complet, propre et installable en une commande, pensé pour **Kali Linux (XFCE installé, X11)** mais compatible Debian/Ubuntu/Arch/Fedora/openSUSE.
 
-![Aperçu i3 Lime Setup](docs/screenshot.png)
+![i3 Lime Setup desktop](docs/screenshot.png)
 
 ## Pourquoi ce projet
 
 - Installation en **une commande** (paquets + configs + fond d'écran + police)
-- **7 thèmes** inclus (lime, nord, catppuccin, graphite, omarchy, apple-dark, apple-light) + facile d'en créer un
-- **CLI `i3-lime`** : installer, changer de thème, diagnostiquer, mettre à jour
+- **7 thèmes** inclus (lime, nord, catppuccin, graphite, omarchy, apple-dark, apple-light) + générateur de thèmes
+- **CLI `i3-lime`** : installer, changer de thème, diagnostiquer, mettre à jour, rollback
 - **Menu de thèmes** (`Super+Shift+T`) + écran de verrouillage synchronisé au thème
+- **Dry-run**, profils de paquets, détection OS (Debian/Arch/Fedora/openSUSE)
 - Config **lisible** et modifiable (variables de couleurs, scripts séparés)
 - Script d'**écran de connexion** LightDM (slick-greeter / lightdm-gtk-greeter)
 - `Makefile` + `scripts/check.sh` + CI GitHub Actions
-- Sauvegarde automatique de tes anciennes configs + désinstallation propre
+- Sauvegarde automatique de tes anciennes configs + désinstallation/rollback propre
 
-## Aperçu rapide
+## Aperçu des thèmes
 
-- **WM** : i3 (X11) + barre `i3status` (bas, fine) avec bouton power `⏻` cliquable
-- **Lanceur** : rofi (drun/run/window)
-- **Terminal** : Konsole (profil + colorscheme par thème)
-- **Notifications** : dunst
-- **Compositor** : picom (ombres/fades légers)
-- **Fond d'écran** : `City_dark.png` (feh)
-- **Lock** : i3lock
-- **Clavier** : AZERTY (fr) par défaut, bascule FR/US `Ctrl+Space`
-- **Touchpad** : scroll naturel (libinput + conf Xorg)
+| | | |
+|---|---|---|
+| ![lime](docs/previews/lime.svg) | ![nord](docs/previews/nord.svg) | ![catppuccin](docs/previews/catppuccin.svg) |
+| ![graphite](docs/previews/graphite.svg) | ![omarchy](docs/previews/omarchy.svg) | ![apple-dark](docs/previews/apple-dark.svg) |
+| ![apple-light](docs/previews/apple-light.svg) |  |  |
 
-## Installation
+## Installation rapide
 
 ```bash
 git clone https://github.com/fulbert-kfs/i3-lime-setup.git
 cd i3-lime-setup
-chmod +x install.sh
 ./install.sh
 ```
 
-Le script te propose de choisir un thème (exemples) :
+Ou bootstrap en un bloc :
 
-- `lime` — Lime Dark (accent #D2F04F, fond #0D151B)
-- `nord` — Nord
-- `catppuccin` — Catppuccin Mocha
-- `graphite` — Graphite monochrome
-- `omarchy` — style Omarchy (teal/noir)
-- `apple-dark` — Apple-inspired sombre (sobre, bleu système)
-- `apple-light` — Apple-inspired clair
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/fulbert-kfs/i3-lime-setup/main/scripts/bootstrap.sh)" -- --theme lime --profile laptop
+```
 
-Puis déconnecte-toi et choisis la session **i3** dans LightDM/GDM/SDDM (ou `startx /usr/bin/i3`).
+L'installeur te propose un thème, installe les paquets (selon l'OS), sauvegarde tes configs existantes, puis déploie le setup.
 
 ### Options d'installation
 
@@ -56,6 +47,7 @@ Puis déconnecte-toi et choisis la session **i3** dans LightDM/GDM/SDDM (ou `sta
 ./install.sh --theme apple-dark --profile laptop
 ./install.sh --with-login                 # configure aussi l'écran de connexion LightDM
 ./install.sh --dry-run --no-packages      # simuler sans rien modifier
+./install.sh --profile dev                # minimal|laptop|dev|pentest
 ./install.sh --list-themes
 ./install.sh --help
 ```
@@ -72,7 +64,62 @@ make login THEME=apple-dark
 make check
 ```
 
-> Les backups sont sauvegardés dans `~/.config/i3-lime-backup/<timestamp>/`.
+## CLI
+
+```bash
+i3-lime install --theme lime --profile laptop
+i3-lime theme nord
+i3-lime theme --menu
+i3-lime new-theme mytheme --accent "#7aa2f7" --bg "#1a1b26"
+i3-lime login apple-dark
+i3-lime doctor
+i3-lime check
+i3-lime update
+i3-lime rollback
+i3-lime list-themes
+i3-lime list-profiles
+```
+
+Profils de paquets (`--profile`): `minimal`, `laptop`, `dev`, `pentest`.
+
+## Ce que ça installe / configure
+
+- **i3wm + i3status** (barre en bas, compacte, tout à droite)
+- **Rofi** (lanceur + menu thème + menu power)
+- **Dunst** (notifications)
+- **Picom** (compositor léger)
+- **Konsole** (terminal par défaut) + profil/couleurs
+- **GTK/icônes** (Papirus, thème sombre/clair selon le thème)
+- **feh** (fond d'écran `~/Pictures/wallpapers/City_dark.png`)
+- **Lock** : script `~/.config/i3/lock.sh` synchronisé au thème (i3lock-color si dispo)
+- Police de la barre : **0xProto Nerd Font Mono** (téléchargée automatiquement si absente)
+
+## Raccourcis clavier
+
+| Raccourci | Action |
+|---|---|
+| `Super + Enter` | Terminal (Konsole) |
+| `Super + d` | Lanceur d'applications (rofi) |
+| `Super + Tab` | Sélecteur de fenêtres (rofi) |
+| `Super + e` | Gestionnaire de fichiers (Thunar) |
+| `Super + b` | Navigateur |
+| `Alt + F4` | Fermer la fenêtre / menu power si aucune fenêtre |
+| `Super + l` | Verrouiller + éteindre l'écran |
+| `Super + Shift + x` | Verrouiller |
+| `Super + Shift + t` | Menu de thèmes (rofi) |
+| `Ctrl + Space` | Basculer clavier FR (AZERTY) / US (QWERTY) |
+| `Super + 1..4` | Workspaces: `all`, `dev`, `sys`, `sec` |
+| `Super + Shift + 1..4` | Déplacer la fenêtre vers un workspace |
+| `Super + h` / `Super + v` | Split horizontal / vertical |
+| `Super + f` | Plein écran |
+| `Super + r` | Mode resize |
+| `Super + Shift + c` | Recharger la config i3 |
+| `Super + Shift + r` | Redémarrer i3 |
+| `Print` | Capture écran (plein) |
+| `Shift + Print` | Capture zone |
+| `Super + Print` | Capture fenêtre active |
+
+> Les captures sont enregistrées dans `~/Pictures/Screenshots/`.
 
 ## Changer de thème après installation
 
@@ -87,149 +134,69 @@ i3-lime theme --menu
 Puis `i3-msg reload` (et rouvre Konsole pour le colorscheme).  
 Les thèmes sont copiés dans `~/.config/i3-lime-setup/themes/` lors de l'installation.
 
-Voir [themes/README.md](themes/README.md) pour créer ton propre thème.
-
-## CLI
+## Créer un nouveau thème
 
 ```bash
-i3-lime install --theme lime --profile laptop
-i3-lime theme nord
-i3-lime theme --menu
-i3-lime login apple-dark
-i3-lime doctor
-i3-lime check
-i3-lime update
+i3-lime new-theme mytheme --label "My Theme" --accent "#7aa2f7" --bg "#1a1b26" --fg "#c0caf5"
+i3-lime theme mytheme
 ```
 
-Profils de paquets (`--profile`): `minimal`, `laptop`, `dev`, `pentest`.
-
-## Raccourcis clavier
-
-| Raccourci | Action |
-|---|---|
-| `Super + Enter` | Terminal (Konsole) |
-| `Super + d` | Lanceur d'applications (rofi) |
-| `Super + Shift + d` | Lancer une commande (rofi run) |
-| `Super + Tab` | Sélecteur de fenêtres |
-| `Alt + F4` | Fermer la fenêtre (ou menu power si aucune fenêtre) |
-| `Super + Shift + q` | Fermer la fenêtre |
-| `Super + e` | Gestionnaire de fichiers (Thunar/pcmanfm) |
-| `Super + b` | Navigateur |
-| `Super + l` | Verrouiller + éteindre l'écran |
-| `Super + Shift + x` | Verrouiller |
-| `Super + Shift + t` | Menu de thèmes (rofi) |
-| `Ctrl + Space` | Basculer clavier FR (AZERTY) / US (QWERTY) |
-| `Super + j/k/o/;` | Focus gauche/bas/haut/droite |
-| `Super + Shift + j/k/o/;` | Déplacer la fenêtre |
-| `Super + h` / `Super + v` | Split horizontal / vertical |
-| `Super + x` | Basculer layout split |
-| `Super + f` | Plein écran |
-| `Super + s` / `Super + w` | Layout stacking / tabbed |
-| `Super + Space` | Focus flottant/tiling |
-| `Super + Shift + Space` | Basculer flottant |
-| `Super + r` | Mode resize |
-| `Super + 1..4` | Workspaces `all`, `dev`, `sys`, `sec` |
-| `Super + Shift + 1..4` | Déplacer fenêtre vers workspace |
-| `Super + Shift + c` | Recharger la config i3 |
-| `Super + Shift + r` | Redémarrer i3 |
-| `Super + Shift + e` | Quitter i3 |
-| `Print` | Capture d'écran (plein) |
-| `Shift + Print` | Capture d'écran (sélection) |
-
-Touches média : volume, luminosité, play/pause/next/prev.
-
-## Barre
-
-Barre en bas (16px). Modules : disque, CPU, RAM, batterie, Wi-Fi, Ethernet, volume, heure.  
-Bouton **`⏻`** à droite (clic) : menu power (lock / suspend / hibernate / logout / reboot / shutdown / écran off).
-
-> La barre utilise la police `0xProto Nerd Font Mono` (installée automatiquement par le script si absente).
+Le générateur crée `themes/mytheme/theme.env` + un colorscheme Konsole à partir des templates.
 
 ## Écran de connexion (LightDM)
 
-Le projet inclut une config pour l'écran de connexion (fond d'écran + thème GTK/icônes + horloge) :
+Le projet inclut un script pour appliquer le même thème à l'écran de connexion LightDM :
 
 ```bash
 sudo ./scripts/install-login.sh apple-dark
-# ou pendant l'installation
-./install.sh --with-login --theme apple-dark
+# ou
+i3-lime login apple-dark
 ```
 
-Greeters supportés automatiquement :
-- `lightdm-gtk-greeter` (Kali/XFCE courant)
-- `slick-greeter`
+Le script configure **slick-greeter** (s'il est présent) ou **lightdm-gtk-greeter**, avec le fond d'écran du projet.
 
-Fichiers modèles : `config/lightdm/`.
+## Support OS / paquets
 
-## Structure du projet
+Le mapping automatique cible : Debian/Ubuntu/Kali (apt), Arch (pacman), Fedora (dnf), openSUSE (zypper).  
+Sur une autre distro, utilise `--no-packages` puis installe les dépendances listées dans `install.sh`.
 
-```text
-.
-├── install.sh                  # Installeur (paquets + déploiement + choix du thème)
-├── uninstall.sh                # Restauration du dernier backup
-├── Makefile                    # Raccourcis (install/theme/login/check)
-├── scripts/
-│   ├── apply-theme.sh          # Applique un thème aux configs
-│   ├── install-login.sh        # Configure LightDM (écran de connexion)
-│   └── check.sh                # Vérifie la syntaxe/structure
-├── themes/                     # Thèmes (lime, nord, catppuccin, graphite, omarchy, apple-*)
-│   ├── lime/
-│   ├── nord/
-│   ├── catppuccin/
-│   ├── graphite/
-│   ├── omarchy/
-│   ├── apple-dark/
-│   └── apple-light/
-├── wallpapers/
-│   └── City_dark.png
-├── config/                     # Configs de base déployées dans ~/.config/
-│   ├── i3/                     # config + scripts (powermenu, altf4, toggle clavier, touchpad, statusbar)
-│   ├── i3status/
-│   ├── rofi/
-│   ├── dunst/
-│   ├── picom/
-│   ├── gtk-3.0/
-│   ├── konsole/
-│   ├── xorg/
-│   └── lightdm/                # modèles greeter
-└── docs/
-```
-
-## Personnalisation
-
-- **Thème** : `i3-lime-theme <nom>` ou édite `themes/<nom>/theme.env`
-- **Nouveau thème** : copie `themes/lime` → `themes/mon-theme`, édite `theme.env` + `.colorscheme`
-- **Couleurs manuelles** : variables en haut de `~/.config/i3/config` (`$bg`, `$accent`, `$fg`, ...)
-- **Fond d'écran** : remplace `~/Pictures/wallpapers/City_dark.png` ou change le chemin dans `~/.config/i3/config`
-- **Workspaces** : section "Workspaces" dans `~/.config/i3/config`
-- **Raccourcis** : section "Keybindings" dans `~/.config/i3/config`
-- **Design Apple/Omarchy** : applique `apple-dark`, `apple-light` ou `omarchy` (les thèmes ajustent accent, fond, GTK et Konsole).  
-  Le design "Apple" est volontairement sobre : hiérarchie claire, contraste net, peu de décoration, feedback visible (inspiré des principes Apple : clarté, profondeur, cohérence).
-
-## Dépannage
-
-- **i3 n'apparaît pas dans LightDM** : `ls /usr/share/xsessions/i3.desktop` et `which i3`
-- **Barre cassée / JSON** : `~/.config/i3/statusbar.sh` (wrapper) et `i3status -c ~/.config/i3status/config`
-- **Pas d'icônes dans la barre** : installe `0xProto Nerd Font Mono` puis `fc-cache -fv`
-- **Scroll touchpad non inversé** : `xinput list-props "SynPS/2 Synaptics TouchPad" | grep Natural` (doit être à `1`). Conf Xorg : `/etc/X11/xorg.conf.d/99-touchpad-natural.conf`
-- **Pas de réseau dans la barre** : `nm-applet` doit tourner
-
-## Désinstallation
+## Désinstallation / rollback
 
 ```bash
 ./uninstall.sh
+# ou
+i3-lime rollback
 ```
 
-Restaure le dernier backup trouvé dans `~/.config/i3-lime-backup/`.
+Le dernier backup est restauré (créé dans `~/.config/i3-lime-backup/<timestamp>/`).
 
-## Publier sur GitHub
+## Structure
 
-```bash
-cd ~/Projets/i3-lime-setup
-# crée un repo vide sur GitHub puis :
-git remote add origin https://github.com/fulbert-kfs/i3-lime-setup.git
-git push -u origin main
+```text
+.
+├── bin/i3-lime
+├── lib/common.sh
+├── install.sh
+├── uninstall.sh
+├── Makefile
+├── VERSION
+├── config/
+│   ├── i3/ (config, lock.sh, powermenu.sh, theme-menu.sh, statusbar.sh...)
+│   ├── rofi/ (config.rasi, theme.rasi, powermenu.rasi)
+│   ├── dunst/ i3status/ picom/ gtk-3.0/ konsole/ lightdm/ xorg/
+├── scripts/ (apply-theme.sh, install-login.sh, doctor.sh, update.sh, bootstrap.sh, rollback.sh, new-theme.sh, check.sh)
+├── templates/ (theme.env.tmpl, Konsole.colorscheme.tmpl)
+├── themes/
+│   ├── lime/ nord/ catppuccin/ graphite/ omarchy/ apple-dark/ apple-light/
+└── docs/ (screenshot.png, previews/*.svg)
 ```
+
+## Notes
+
+- Testé sur Kali (X11). Fonctionne aussi sous Debian/Ubuntu/Arch/Fedora/openSUSE avec adaptation mineure.
+- Le touchpad est configuré en **scroll naturel** (inversé). Modifie `config/i3/touchpad-natural-scroll.sh` si tu veux le comportement classique.
+- La conf Xorg du touchpad est installée dans `/etc/X11/xorg.conf.d/` (nécessite `sudo`).
+- Pas de `sudo` dans cette session de dev : les tests système (apt/LightDM install réelle) ne sont pas exécutés ici; validation faite via `scripts/check.sh` et dry-run.
 
 ## Licence
 
