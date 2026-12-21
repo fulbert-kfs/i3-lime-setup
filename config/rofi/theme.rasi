@@ -1,0 +1,114 @@
+/* Accent theme for rofi (lime #D2F04F) */
+* {
+    nord0:  #0D151B;
+    nord1:  #141E26;
+    nord2:  #18242D;
+    nord3:  #4A4A4A;
+    nord4:  #EAF0EC;
+    nord5:  #EAF0EC;
+    nord6:  #EAF0EC;
+    nord7:  #D2F04F;
+    nord8:  #D2F04F;
+    nord9:  #D2F04F;
+    nord10: #D2F04F;
+    nord11: #FF5C5C;
+
+    background-color: transparent;
+    text-color: @nord4;
+    margin: 0;
+    padding: 0;
+    spacing: 0;
+}
+
+window {
+    background-color: @nord0;
+    border: 2px;
+    border-color: @nord10;
+    border-radius: 6px;
+    width: 720px;
+    location: center;
+}
+
+mainbox {
+    padding: 12px;
+}
+
+inputbar {
+    background-color: @nord1;
+    border-radius: 4px;
+    padding: 10px 12px;
+    spacing: 10px;
+    children: [prompt, entry];
+    margin: 0 0 10px 0;
+}
+
+prompt {
+    text-color: @nord8;
+}
+
+entry {
+    placeholder: "Rechercher...";
+    placeholder-color: @nord3;
+    text-color: @nord6;
+}
+
+message {
+    margin: 10px 0 0;
+    border-radius: 4px;
+    background-color: @nord1;
+}
+
+textbox {
+    padding: 8px 12px;
+}
+
+listview {
+    background-color: transparent;
+    columns: 1;
+    lines: 10;
+    fixed-height: false;
+    scrollbar: false;
+}
+
+element {
+    padding: 8px 10px;
+    spacing: 10px;
+    border-radius: 4px;
+}
+
+element normal normal {
+    text-color: @nord4;
+}
+
+element selected normal,
+element selected active {
+    background-color: @nord10;
+    text-color: #1A1A1A;
+}
+
+element-icon {
+    size: 24px;
+    vertical-align: 0.5;
+}
+
+element-text {
+    text-color: inherit;
+    vertical-align: 0.5;
+}
+
+mode-switcher {
+    spacing: 8px;
+    margin: 10px 0 0 0;
+}
+
+button {
+    padding: 8px;
+    background-color: @nord1;
+    text-color: @nord4;
+    border-radius: 4px;
+}
+
+button selected {
+    background-color: @nord10;
+    text-color: #1A1A1A;
+}

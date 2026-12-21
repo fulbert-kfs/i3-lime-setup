@@ -1,0 +1,209 @@
+# i3 config - Nord theme (Kali)
+# Mod4 = Super/Windows key
+set $mod Mod4
+
+# Font
+font pango:DejaVu Sans Mono 10
+
+# --- Couleurs (accent lime) ---
+set $bg      #0D151B
+set $bg2     #141E26
+set $bg3     #1E2C36
+set $fg      #EAF0EC
+set $fgdim   #A0A0A0
+set $accent  #D2F04F
+set $accent2 #A8C23A
+set $urgent  #FF5C5C
+set $black   #1A1A1A
+
+# Window colors         border  backgr. text    indicator child_border
+client.focused          $accent $accent $black  $accent2  $accent
+client.focused_inactive $bg3    $bg3    $fg     $bg3      $bg3
+client.unfocused        $bg2    $bg2    $fgdim  $bg2      $bg2
+client.urgent           $urgent $urgent $black  $urgent   $urgent
+client.placeholder      $bg     $bg     $fgdim  $bg       $bg
+client.background       $bg
+
+# Gaps / borders
+default_border pixel 2
+default_floating_border pixel 2
+gaps inner 0
+gaps outer 0
+smart_gaps off
+smart_borders on
+
+# Use Mouse+$mod to drag floating windows
+floating_modifier $mod
+tiling_drag modifier titlebar
+
+# --- Autostart ---
+exec --no-startup-id dex --autostart --environment i3
+exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock -c 0D151B
+exec --no-startup-id nm-applet
+exec --no-startup-id /usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1
+exec --no-startup-id picom --config ~/.config/picom/picom.conf -b
+exec --no-startup-id dunst
+exec --no-startup-id feh --bg-fill ~/Pictures/wallpapers/City_dark.png
+exec --no-startup-id xsettingsd &
+exec --no-startup-id setxkbmap -layout fr -variant azerty
+exec --no-startup-id bash ~/.config/i3/touchpad-natural-scroll.sh
+
+# --- Keybindings ---
+# Terminal (Konsole)
+bindsym $mod+Return exec --no-startup-id konsole
+
+# Kill focused window / power menu fallback
+bindsym $mod+Shift+q kill
+bindsym Mod1+F4 exec --no-startup-id /bin/bash ~/.config/i3/altf4.sh
+
+# App launcher (rofi)
+bindsym $mod+d exec --no-startup-id rofi -show drun -show-icons
+bindsym $mod+Shift+d exec --no-startup-id rofi -show run
+
+# Window switcher
+bindsym $mod+Tab exec --no-startup-id rofi -show window
+
+# Change focus
+bindsym $mod+j focus left
+bindsym $mod+k focus down
+bindsym $mod+o focus up
+bindsym $mod+semicolon focus right
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+# Move focused window
+bindsym $mod+Shift+j move left
+bindsym $mod+Shift+k move down
+bindsym $mod+Shift+o move up
+bindsym $mod+Shift+semicolon move right
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+# Split
+bindsym $mod+h split h
+bindsym $mod+v split v
+
+# Fullscreen
+bindsym $mod+f fullscreen toggle
+
+# Layouts
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+x layout toggle split
+
+# Floating
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+space focus mode_toggle
+
+# Focus parent/child
+bindsym $mod+a focus parent
+bindsym $mod+z focus child
+
+# Scratchpad
+bindsym $mod+Shift+minus move scratchpad
+bindsym $mod+minus scratchpad show
+
+# --- Workspaces (4 : all en premier) ---
+set $ws1 "1: all"
+set $ws2 "2: dev"
+set $ws3 "3: sys"
+set $ws4 "4: sec"
+
+bindsym $mod+1 workspace number $ws1
+bindsym $mod+2 workspace number $ws2
+bindsym $mod+3 workspace number $ws3
+bindsym $mod+4 workspace number $ws4
+
+bindsym $mod+Shift+1 move container to workspace number $ws1
+bindsym $mod+Shift+2 move container to workspace number $ws2
+bindsym $mod+Shift+3 move container to workspace number $ws3
+bindsym $mod+Shift+4 move container to workspace number $ws4
+
+# Move workspace between monitors
+bindsym $mod+Ctrl+Left move workspace to output left
+bindsym $mod+Ctrl+Right move workspace to output right
+
+# --- Reload / restart / exit ---
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+r restart
+bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'Quitter i3 ?' -B 'Oui, quitter i3' 'i3-msg exit'"
+
+# --- Resize mode ---
+mode "resize" {
+        bindsym j resize shrink width 10 px or 10 ppt
+        bindsym k resize grow height 10 px or 10 ppt
+        bindsym l resize shrink height 10 px or 10 ppt
+        bindsym semicolon resize grow width 10 px or 10 ppt
+
+        bindsym Left resize shrink width 10 px or 10 ppt
+        bindsym Down resize grow height 10 px or 10 ppt
+        bindsym Up resize shrink height 10 px or 10 ppt
+        bindsym Right resize grow width 10 px or 10 ppt
+
+        bindsym Return mode "default"
+        bindsym Escape mode "default"
+        bindsym $mod+r mode "default"
+}
+bindsym $mod+r mode "resize"
+
+# --- Media / brightness / volume keys ---
+set $refresh_i3status killall -SIGUSR1 i3status
+bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +5% && $refresh_i3status
+bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -5% && $refresh_i3status
+bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle && $refresh_i3status
+bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle && $refresh_i3status
+bindsym XF86MonBrightnessUp exec --no-startup-id brightnessctl set +10% || xbacklight -inc 10
+bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set 10%- || xbacklight -dec 10
+bindsym XF86AudioPlay exec --no-startup-id playerctl play-pause
+bindsym XF86AudioNext exec --no-startup-id playerctl next
+bindsym XF86AudioPrev exec --no-startup-id playerctl previous
+
+# --- Screenshots ---
+bindsym Print exec --no-startup-id mkdir -p ~/Pictures/Screenshots && maim ~/Pictures/Screenshots/screenshot_$(date +%Y%m%d_%H%M%S).png
+bindsym Shift+Print exec --no-startup-id mkdir -p ~/Pictures/Screenshots && maim -s ~/Pictures/Screenshots/screenshot_$(date +%Y%m%d_%H%M%S).png
+bindsym $mod+Print exec --no-startup-id mkdir -p ~/Pictures/Screenshots && maim -i $(xdotool getactivewindow) ~/Pictures/Screenshots/screenshot_$(date +%Y%m%d_%H%M%S).png
+
+# --- Clavier (toggle FR/US) ---
+bindsym Control+space exec --no-startup-id ~/.config/i3/toggle-keyboard.sh
+
+# --- Quick actions ---
+bindsym $mod+Shift+x exec --no-startup-id i3lock -c 0D151B
+# Super+L : verrouiller puis éteindre l'écran (style Windows/XFCE)
+bindsym $mod+l exec --no-startup-id "sh -c '(sleep 1 && xset dpms force off) & exec i3lock -c 0D151B'"
+bindsym $mod+b exec --no-startup-id firefox-esr || firefox || x-www-browser
+bindsym $mod+e exec --no-startup-id thunar || pcmanfm || xdg-open ~
+
+# --- Floating rules (convenience) ---
+for_window [window_role="pop-up"] floating enable
+for_window [window_role="task_dialog"] floating enable
+for_window [class="Pavucontrol"] floating enable
+for_window [class="Nm-connection-editor"] floating enable
+for_window [class="Blueman-manager"] floating enable
+for_window [class="Lxappearance"] floating enable
+for_window [class="Galculator"] floating enable
+for_window [title="Picture-in-Picture"] sticky enable
+
+# --- Bar ---
+bar {
+        status_command ~/.config/i3/statusbar.sh
+        position bottom
+        height 16
+        tray_output primary
+        font pango:0xProto Nerd Font Mono 9
+        separator_symbol " │ "
+        colors {
+                background $bg
+                statusline $fg
+                separator  $bg3
+
+                focused_workspace  $accent $accent $black
+                active_workspace   $bg3    $bg3    $fg
+                inactive_workspace $bg2    $bg2    $fgdim
+                urgent_workspace   $urgent $urgent $black
+                binding_mode       $accent $accent $black
+        }
+}
