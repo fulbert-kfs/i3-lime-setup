@@ -1,4 +1,4 @@
-# i3 config - Nord theme (Kali)
+# i3wm config - i3 Lime Setup (base: lime)
 # Mod4 = Super/Windows key
 set $mod Mod4
 

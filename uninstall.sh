@@ -4,6 +4,8 @@ set -euo pipefail
 # Restaure le dernier backup créé par install.sh
 
 BACKUP_ROOT="$HOME/.config/i3-lime-backup"
+STATE_DIR="$HOME/.config/i3-lime-setup"
+LAUNCHER="$HOME/.local/bin/i3-lime-theme"
 
 log()  { printf "\033[1;32m==>\033[0m %s\n" "$*"; }
 warn() { printf "\033[1;33m[!]\033[0m %s\n" "$*"; }
@@ -47,5 +49,15 @@ restore "konsolerc" "$HOME/.config/konsolerc"
 restore "konsole-Profile-1.profile" "$HOME/.local/share/konsole/Profile 1.profile"
 restore "konsole-LimeDark.colorscheme" "$HOME/.local/share/konsole/LimeDark.colorscheme"
 restore "xprofile" "$HOME/.xprofile"
+
+# Clean up installed helpers (only our known files)
+if [ -f "$LAUNCHER" ]; then
+  rm -f "$LAUNCHER"
+  log "Supprimé: $LAUNCHER"
+fi
+if [ -d "$STATE_DIR" ]; then
+  rm -rf "$STATE_DIR"
+  log "Supprimé: $STATE_DIR"
+fi
 
 log "Restauration terminée. Recharge i3 ou déconnecte-toi."

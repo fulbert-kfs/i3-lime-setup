@@ -19,7 +19,7 @@ print("yes" if n and n.get("window") else "no")
 ' 2>/dev/null)
 
 if [ "$has_window" = "no" ]; then
-    exec ~/.config/i3/powermenu.sh
+  exec ~/.config/i3/powermenu.sh
 else
-    i3-msg kill >/dev/null
+  i3-msg kill >/dev/null
 fi

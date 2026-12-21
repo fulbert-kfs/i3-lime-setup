@@ -3,6 +3,24 @@ import json, subprocess, sys, os, threading
 
 I3STATUS = ["i3status", "-c", os.path.expanduser("~/.config/i3status/config")]
 POWER_CMD = os.path.expanduser("~/.config/i3/powermenu.sh")
+STATE_FILE = os.path.expanduser("~/.config/i3-lime-setup/theme.env")
+DEFAULT_ACCENT = "#D2F04F"
+
+
+def load_accent():
+    accent = DEFAULT_ACCENT
+    try:
+        with open(STATE_FILE, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line.startswith("ACCENT="):
+                    val = line.split("=", 1)[1].strip().strip('"').strip("'")
+                    if val.startswith("#") and len(val) == 7:
+                        accent = val
+    except Exception:
+        pass
+    return accent
+
 
 def handle_clicks():
     for line in sys.stdin:
@@ -18,7 +36,9 @@ def handle_clicks():
         if ev.get("name") == "power" and ev.get("button") == 1:
             subprocess.Popen([POWER_CMD])
 
+
 def main():
+    accent = load_accent()
     sys.stdout.write(json.dumps({"version": 1, "click_events": True}) + "\n")
     sys.stdout.write("[\n")
     sys.stdout.flush()
@@ -31,8 +51,7 @@ def main():
             text=True,
         )
     except Exception:
-        # fallback: only power button
-        sys.stdout.write(json.dumps([{"full_text": " ⏻ ", "name": "power", "color": "#D2F04F"}]) + "\n")
+        sys.stdout.write(json.dumps([{"full_text": " ⏻ ", "name": "power", "color": accent}]) + "\n")
         sys.stdout.flush()
         return
 
@@ -43,7 +62,6 @@ def main():
         line = raw.rstrip("\n").strip()
         if not line:
             continue
-        # skip i3status header / array start
         if line.startswith('{"version"') or line == "[":
             continue
 
@@ -63,7 +81,7 @@ def main():
         power_block = {
             "full_text": " ⏻ ",
             "name": "power",
-            "color": "#D2F04F",
+            "color": accent,
             "separator": True,
             "separator_block_width": 12,
         }
@@ -73,6 +91,7 @@ def main():
         sys.stdout.write(prefix + json.dumps(blocks, ensure_ascii=False) + "\n")
         sys.stdout.flush()
         first = False
+
 
 if __name__ == "__main__":
     main()
