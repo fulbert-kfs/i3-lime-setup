@@ -8,10 +8,11 @@ Un script installe tout, déploie la config, et te laisse choisir ton **thème**
 ## Pourquoi ce projet
 
 - Installation en **une commande** (paquets + configs + fond d'écran + police)
-- **4 thèmes** inclus (lime, nord, catppuccin, graphite) + facile d'en créer un
+- **7 thèmes** inclus (lime, nord, catppuccin, graphite, omarchy, apple-dark, apple-light) + facile d'en créer un
 - Config **lisible** et modifiable (variables de couleurs, scripts séparés)
-- Sauvegarde automatique de tes anciennes configs
-- Désinstallation / restauration propre
+- Script d'**écran de connexion** LightDM (slick-greeter / lightdm-gtk-greeter)
+- `Makefile` + `scripts/check.sh` pour valider le projet
+- Sauvegarde automatique de tes anciennes configs + désinstallation propre
 
 ## Aperçu rapide
 
@@ -34,25 +35,39 @@ chmod +x install.sh
 ./install.sh
 ```
 
-Le script te propose de choisir un thème :
+Le script te propose de choisir un thème (exemples) :
 
-```
-1) lime         Lime Dark          accent #D2F04F  fond #0D151B
-2) nord         Nord               accent #88C0D0  fond #2E3440
-3) catppuccin   Catppuccin Mocha   accent #CBA6F7  fond #1E1E2E
-4) graphite     Graphite           accent #FFFFFF  fond #111111
-```
+- `lime` — Lime Dark (accent #D2F04F, fond #0D151B)
+- `nord` — Nord
+- `catppuccin` — Catppuccin Mocha
+- `graphite` — Graphite monochrome
+- `omarchy` — style Omarchy (teal/noir)
+- `apple-dark` — Apple-inspired sombre (sobre, bleu système)
+- `apple-light` — Apple-inspired clair
 
 Puis déconnecte-toi et choisis la session **i3** dans LightDM/GDM/SDDM (ou `startx /usr/bin/i3`).
 
 ### Options d'installation
 
 ```bash
-./install.sh --theme nord      # choisir le thème directement
-./install.sh --list-themes     # lister les thèmes
-./install.sh --no-packages     # ne pas installer les paquets apt
-./install.sh --no-backup       # ne pas sauvegarder les configs existantes
+./install.sh --theme nord        # choisir le thème directement
+./install.sh --theme apple-dark  # thème Apple-inspired sombre
+./install.sh --list-themes       # lister les thèmes
+./install.sh --with-login        # configure aussi l'écran de connexion LightDM
+./install.sh --no-packages       # ne pas installer les paquets apt
+./install.sh --no-backup         # ne pas sauvegarder les configs existantes
 ./install.sh --help
+```
+
+Équivalent Makefile :
+
+```bash
+make install
+make install-no-packages
+make themes
+make theme THEME=omarchy
+make login THEME=apple-dark
+make check
 ```
 
 > Les backups sont sauvegardés dans `~/.config/i3-lime-backup/<timestamp>/`.
@@ -111,39 +126,66 @@ Bouton **`⏻`** à droite (clic) : menu power (lock / suspend / hibernate / log
 
 > La barre utilise la police `0xProto Nerd Font Mono` (installée automatiquement par le script si absente).
 
+## Écran de connexion (LightDM)
+
+Le projet inclut une config pour l'écran de connexion (fond d'écran + thème GTK/icônes + horloge) :
+
+```bash
+sudo ./scripts/install-login.sh apple-dark
+# ou pendant l'installation
+./install.sh --with-login --theme apple-dark
+```
+
+Greeters supportés automatiquement :
+- `lightdm-gtk-greeter` (Kali/XFCE courant)
+- `slick-greeter`
+
+Fichiers modèles : `config/lightdm/`.
+
 ## Structure du projet
 
 ```text
 .
 ├── install.sh                  # Installeur (paquets + déploiement + choix du thème)
 ├── uninstall.sh                # Restauration du dernier backup
+├── Makefile                    # Raccourcis (install/theme/login/check)
 ├── scripts/
-│   └── apply-theme.sh          # Applique un thème aux configs
-├── themes/                     # Thèmes (lime, nord, catppuccin, graphite)
+│   ├── apply-theme.sh          # Applique un thème aux configs
+│   ├── install-login.sh        # Configure LightDM (écran de connexion)
+│   └── check.sh                # Vérifie la syntaxe/structure
+├── themes/                     # Thèmes (lime, nord, catppuccin, graphite, omarchy, apple-*)
 │   ├── lime/
 │   ├── nord/
 │   ├── catppuccin/
-│   └── graphite/
+│   ├── graphite/
+│   ├── omarchy/
+│   ├── apple-dark/
+│   └── apple-light/
 ├── wallpapers/
 │   └── City_dark.png
-└── config/                     # Configs de base déployées dans ~/.config/
-    ├── i3/                     # config + scripts (powermenu, altf4, toggle clavier, touchpad, statusbar)
-    ├── i3status/
-    ├── rofi/
-    ├── dunst/
-    ├── picom/
-    ├── gtk-3.0/
-    ├── konsole/
-    └── xorg/
+├── config/                     # Configs de base déployées dans ~/.config/
+│   ├── i3/                     # config + scripts (powermenu, altf4, toggle clavier, touchpad, statusbar)
+│   ├── i3status/
+│   ├── rofi/
+│   ├── dunst/
+│   ├── picom/
+│   ├── gtk-3.0/
+│   ├── konsole/
+│   ├── xorg/
+│   └── lightdm/                # modèles greeter
+└── docs/
 ```
 
 ## Personnalisation
 
 - **Thème** : `i3-lime-theme <nom>` ou édite `themes/<nom>/theme.env`
+- **Nouveau thème** : copie `themes/lime` → `themes/mon-theme`, édite `theme.env` + `.colorscheme`
 - **Couleurs manuelles** : variables en haut de `~/.config/i3/config` (`$bg`, `$accent`, `$fg`, ...)
 - **Fond d'écran** : remplace `~/Pictures/wallpapers/City_dark.png` ou change le chemin dans `~/.config/i3/config`
 - **Workspaces** : section "Workspaces" dans `~/.config/i3/config`
 - **Raccourcis** : section "Keybindings" dans `~/.config/i3/config`
+- **Design Apple/Omarchy** : applique `apple-dark`, `apple-light` ou `omarchy` (les thèmes ajustent accent, fond, GTK et Konsole).  
+  Le design "Apple" est volontairement sobre : hiérarchie claire, contraste net, peu de décoration, feedback visible (inspiré des principes Apple : clarté, profondeur, cohérence).
 
 ## Dépannage
 

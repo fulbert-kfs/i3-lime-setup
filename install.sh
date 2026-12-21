@@ -12,6 +12,7 @@ STATE_DIR="$HOME/.config/i3-lime-setup"
 
 DO_PACKAGES=1
 DO_BACKUP=1
+DO_LOGIN=0
 THEME=""
 
 usage() {
@@ -19,8 +20,9 @@ usage() {
 Usage: ./install.sh [options]
 
 Options:
-  --theme <name>   Thème à appliquer (lime, nord, catppuccin, graphite)
+  --theme <name>   Thème à appliquer (lime, nord, catppuccin, graphite, omarchy, apple-dark, apple-light)
   --list-themes    Liste les thèmes disponibles
+  --with-login     Configure aussi l'écran de connexion LightDM (sudo)
   --no-packages    N'installe pas les paquets apt (déploie seulement la config)
   --no-backup      Ne sauvegarde pas les configs existantes
   -h, --help       Affiche cette aide
@@ -57,6 +59,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --no-packages) DO_PACKAGES=0; shift ;;
     --no-backup)   DO_BACKUP=0; shift ;;
+    --with-login)  DO_LOGIN=1; shift ;;
     --theme)       THEME="${2:-}"; shift 2 ;;
     --theme=*)     THEME="${1#*=}"; shift ;;
     --list-themes) list_themes; exit 0 ;;
@@ -201,8 +204,11 @@ deploy_configs() {
 
   # themes + scripts (for switching later)
   cp -r "$REPO_DIR/themes/." "$STATE_DIR/themes/"
+  mkdir -p "$STATE_DIR/scripts"
   cp -f "$REPO_DIR/scripts/apply-theme.sh" "$STATE_DIR/scripts/apply-theme.sh"
-  chmod +x "$STATE_DIR/scripts/apply-theme.sh"
+  cp -f "$REPO_DIR/scripts/install-login.sh" "$STATE_DIR/scripts/install-login.sh"
+  cp -f "$REPO_DIR/scripts/check.sh" "$STATE_DIR/scripts/check.sh"
+  chmod +x "$STATE_DIR/scripts/"*.sh
 
   # convenience launcher
   mkdir -p "$HOME/.local/bin"
@@ -236,10 +242,21 @@ install_xorg_touchpad() {
 
 apply_selected_theme() {
   log "Application du thème: $THEME"
-  # Use the installed copy so it works even if repo is removed later
   bash "$STATE_DIR/scripts/apply-theme.sh" "$THEME" || {
     warn "Échec de l'application du thème via le script. Le thème lime par défaut reste en place."
   }
+}
+
+install_login_screen() {
+  if [ "$DO_LOGIN" -ne 1 ]; then
+    return 0
+  fi
+  if [ -f "$REPO_DIR/scripts/install-login.sh" ]; then
+    log "Configuration de l'écran de connexion (LightDM)..."
+    bash "$REPO_DIR/scripts/install-login.sh" "$THEME" || warn "Configuration de l'écran de connexion ignorée (voir messages ci-dessus)."
+  else
+    warn "scripts/install-login.sh introuvable."
+  fi
 }
 
 install_nerd_font() {
@@ -282,6 +299,7 @@ post_install() {
   echo "  - Raccourcis: Super+Enter terminal | Super+d lanceur | Super+l verrouiller"
   echo "  - Bascule clavier FR/US: Ctrl+Space"
   echo "  - Changer de thème plus tard: i3-lime-theme <nom>  (ou ~/.config/i3-lime-setup/scripts/apply-theme.sh <nom>)"
+  echo "  - Écran de connexion (LightDM): ./scripts/install-login.sh <theme>  (ou relancer avec --with-login)"
   if [ "$DO_BACKUP" -eq 1 ] && [ -d "$BACKUP_DIR" ]; then
     echo "  - Backup de tes anciennes configs: $BACKUP_DIR"
   fi
@@ -323,6 +341,7 @@ main() {
   deploy_configs
   apply_selected_theme
   install_xorg_touchpad
+  install_login_screen
   post_install
 }
 

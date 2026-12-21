@@ -13,6 +13,9 @@ Chaque thème est un dossier contenant :
 | `nord` | Palette Nord, frais et calme | `#88C0D0` | `#2E3440` |
 | `catppuccin` | Catppuccin Mocha, doux | `#CBA6F7` | `#1E1E2E` |
 | `graphite` | Monochrome, minimal | `#FFFFFF` | `#111111` |
+| `omarchy` | Teal/noir, style Omarchy | `#4FD6BE` | `#111216` |
+| `apple-dark` | Sobre, Apple-inspired sombre | `#0A84FF` | `#1C1C1E` |
+| `apple-light` | Clair, Apple-inspired | `#0071E3` | `#F5F5F7` |
 
 ## Changer de thème
 
