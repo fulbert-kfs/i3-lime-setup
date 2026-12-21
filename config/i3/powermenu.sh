@@ -1,15 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-STATE_FILE="$HOME/.config/i3-lime-setup/theme.env"
-BG="#0D151B"
-if [ -f "$STATE_FILE" ]; then
-  # shellcheck disable=SC1090
-  . "$STATE_FILE"
-  BG="${BG:-#0D151B}"
-fi
-LOCK_COLOR="${BG#\#}"
-lock_cmd="i3lock -c ${LOCK_COLOR}"
+lock_cmd="$HOME/.config/i3/lock.sh"
+[ -x "$lock_cmd" ] || lock_cmd="i3lock -c 0D151B"
 
 options="  Verrouiller
   Mettre en veille (suspend)
@@ -22,7 +15,7 @@ options="  Verrouiller
 chosen=$(printf "%s\n" "$options" | rofi -dmenu -i -p "Power" -theme-str 'window {width: 420px;} listview {lines: 7;}') || exit 0
 
 case "$chosen" in
-  *"Verrouiller"*) $lock_cmd ;;
+  *"Verrouiller"*) "$lock_cmd" ;;
   *"Mettre en veille"*) systemctl suspend ;;
   *"Hibernation"*) systemctl hibernate ;;
   *"Déconnexion"*) i3-msg exit ;;

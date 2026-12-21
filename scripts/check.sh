@@ -10,12 +10,13 @@ fail() { printf "[fail] %s\n" "$*" >&2; exit 1; }
 echo "==> Syntaxe bash"
 bash -n install.sh
 bash -n uninstall.sh
-bash -n scripts/apply-theme.sh
-bash -n scripts/install-login.sh
-bash -n config/i3/altf4.sh
-bash -n config/i3/powermenu.sh
-bash -n config/i3/toggle-keyboard.sh
-bash -n config/i3/touchpad-natural-scroll.sh
+bash -n bin/i3-lime
+for f in scripts/*.sh lib/*.sh; do
+  bash -n "$f"
+done
+for f in config/i3/altf4.sh config/i3/lock.sh config/i3/powermenu.sh config/i3/theme-menu.sh config/i3/toggle-keyboard.sh config/i3/touchpad-natural-scroll.sh; do
+  bash -n "$f"
+done
 ok "scripts bash"
 
 echo "==> Syntaxe python"
@@ -24,13 +25,16 @@ ok "statusbar"
 
 echo "==> Fichiers requis"
 required=(
-  install.sh uninstall.sh README.md LICENSE Makefile
+  install.sh uninstall.sh README.md LICENSE Makefile VERSION CHANGELOG.md
+  bin/i3-lime lib/common.sh
   config/i3/config config/i3status/config config/rofi/config.rasi config/rofi/theme.rasi
   config/dunst/dunstrc config/picom/picom.conf config/gtk-3.0/settings.ini config/gtk-3.0/gtkrc-2.0
   config/konsole/konsolerc "config/konsole/Profile 1.profile"
   config/lightdm/lightdm-gtk-greeter.conf config/lightdm/slick-greeter.conf
-  scripts/apply-theme.sh scripts/install-login.sh
+  config/i3/lock.sh config/i3/theme-menu.sh config/i3/powermenu.sh config/i3/statusbar.sh
+  scripts/apply-theme.sh scripts/install-login.sh scripts/doctor.sh scripts/update.sh scripts/theme-menu.sh scripts/check.sh
   wallpapers/City_dark.png
+  .github/workflows/ci.yml
 )
 for f in "${required[@]}"; do
   [ -e "$f" ] || fail "manquant: $f"
@@ -71,6 +75,14 @@ HOME="$TMPHOME" bash scripts/apply-theme.sh apple-dark >/tmp/i3lime-check2.log 2
 grep -q 'set $accent  #0A84FF' "$TMPHOME/.config/i3/config" || fail "accent apple-dark non appliqué à i3"
 rm -rf "$TMPHOME" /tmp/i3lime-check.log /tmp/i3lime-check2.log
 ok "apply-theme"
+
+echo "==> Smoke test CLI / dry-run"
+./bin/i3-lime version >/dev/null
+./bin/i3-lime list-themes >/dev/null
+TMPHOME=$(mktemp -d)
+HOME="$TMPHOME" bash ./install.sh --dry-run --no-packages --theme nord --profile minimal >/tmp/i3lime-dry.log 2>&1 || { cat /tmp/i3lime-dry.log; fail "dry-run install a échoué"; }
+rm -rf "$TMPHOME" /tmp/i3lime-dry.log
+ok "cli/dry-run"
 
 echo
 echo "Tout est OK."

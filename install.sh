@@ -2,44 +2,47 @@
 set -euo pipefail
 
 # i3 Lime Setup - installer
-# Installs i3wm + a clean themed desktop config (Kali/Debian/Ubuntu X11).
+# Installs i3wm + a clean themed desktop config (Linux X11).
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BACKUP_ROOT="$HOME/.config/i3-lime-backup"
+# shellcheck disable=SC1091
+source "$REPO_DIR/lib/common.sh"
+
+BACKUP_ROOT="$I3LIME_BACKUP_ROOT"
 TIMESTAMP="$(date +%Y%m%d_%H%M%S)"
 BACKUP_DIR="$BACKUP_ROOT/$TIMESTAMP"
-STATE_DIR="$HOME/.config/i3-lime-setup"
+STATE_DIR="$I3LIME_STATE_DIR"
 
 DO_PACKAGES=1
 DO_BACKUP=1
 DO_LOGIN=0
+DRY_RUN=0
 THEME=""
+PROFILE="laptop"
 
 usage() {
-  cat <<'EOF'
+  cat <<EOF
 Usage: ./install.sh [options]
 
 Options:
-  --theme <name>   Thème à appliquer (lime, nord, catppuccin, graphite, omarchy, apple-dark, apple-light)
-  --list-themes    Liste les thèmes disponibles
-  --with-login     Configure aussi l'écran de connexion LightDM (sudo)
-  --no-packages    N'installe pas les paquets apt (déploie seulement la config)
-  --no-backup      Ne sauvegarde pas les configs existantes
-  -h, --help       Affiche cette aide
+  --theme <name>      Thème à appliquer (lime, nord, catppuccin, graphite, omarchy, apple-dark, apple-light)
+  --profile <name>    Profil de paquets: minimal, laptop, dev, pentest (défaut: laptop)
+  --list-themes       Liste les thèmes disponibles
+  --with-login        Configure aussi l'écran de connexion LightDM (sudo)
+  --no-packages       N'installe pas les paquets (déploie seulement la config)
+  --no-backup         Ne sauvegarde pas les configs existantes
+  --dry-run           Affiche les actions sans rien modifier
+  -h, --help          Affiche cette aide
 
 Exemples:
   ./install.sh
-  ./install.sh --theme nord
-  ./install.sh --no-packages --theme graphite
+  ./install.sh --theme nord --profile laptop
+  ./install.sh --theme apple-dark --with-login
+  ./install.sh --dry-run --no-packages --theme omarchy
 EOF
 }
 
-log()  { printf "\033[1;32m==>\033[0m %s\n" "$*"; }
-warn() { printf "\033[1;33m[!]\033[0m %s\n" "$*"; }
-err()  { printf "\033[1;31m[err]\033[0m %s\n" "$*" >&2; }
-info() { printf "\033[1;36m   \033[0m %s\n" "$*"; }
-
-need_cmd() { command -v "$1" >/dev/null 2>&1; }
+# logging/helpers from lib/common.sh
 
 list_themes() {
   echo "Thèmes disponibles:"
@@ -60,19 +63,18 @@ while [ $# -gt 0 ]; do
     --no-packages) DO_PACKAGES=0; shift ;;
     --no-backup)   DO_BACKUP=0; shift ;;
     --with-login)  DO_LOGIN=1; shift ;;
+    --dry-run)     DRY_RUN=1; I3LIME_DRY_RUN=1; export I3LIME_DRY_RUN; shift ;;
     --theme)       THEME="${2:-}"; shift 2 ;;
     --theme=*)     THEME="${1#*=}"; shift ;;
+    --profile)     PROFILE="${2:-}"; shift 2 ;;
+    --profile=*)   PROFILE="${1#*=}"; shift ;;
     --list-themes) list_themes; exit 0 ;;
     -h|--help)     usage; exit 0 ;;
     *) err "Option inconnue: $1"; usage; exit 1 ;;
   esac
 done
 
-if [ "$(id -u)" -eq 0 ]; then
-  SUDO=""
-else
-  SUDO="sudo"
-fi
+have_sudo
 
 backup_path() {
   local src="$1"
@@ -130,96 +132,112 @@ choose_theme() {
 }
 
 install_packages() {
-  if ! need_cmd apt; then
-    warn "apt non détecté. Installe les paquets manuellement (voir README)."
-    return 0
+  detect_os
+  local profile_file="$REPO_DIR/profiles/$PROFILE.env"
+  local extra=""
+  if [ -f "$profile_file" ]; then
+    # shellcheck disable=SC1090
+    source "$profile_file"
+    extra="${PROFILE_PACKAGES_EXTRA:-}"
+    log "Profil: ${PROFILE_LABEL:-$PROFILE}"
+  else
+    warn "Profil inconnu '$PROFILE' (utilisation des paquets de base)."
   fi
 
-  log "Mise à jour des index apt..."
-  $SUDO apt update
+  case "$OS_FAMILY" in
+    debian)
+      log "Mise à jour des index apt..."
+      run_root apt update
 
-  log "Installation des paquets..."
-  $SUDO apt install -y \
-    i3 i3-wm i3status i3lock xss-lock \
-    rofi dunst picom feh \
-    konsole xfce4-terminal thunar thunar-archive-plugin \
-    network-manager-applet nm-connection-editor \
-    polkitd pkexec \
-    pavucontrol pulseaudio-utils alsa-utils \
-    lxappearance qt5ct \
-    fonts-dejavu fonts-font-awesome fonts-noto-color-emoji \
-    papirus-icon-theme arc-theme \
-    maim xdotool xinput xclip \
-    brightnessctl playerctl \
-    dex xsettingsd \
-    gvfs-backends udiskie \
-    python3 curl unzip \
-    libnotify-bin || warn "Certains paquets n'ont pas pu être installés (voir messages ci-dessus)."
+      log "Installation des paquets..."
+      # shellcheck disable=SC2086
+      run_root apt install -y         i3 i3-wm i3status i3lock xss-lock         rofi dunst picom feh         konsole xfce4-terminal thunar thunar-archive-plugin         network-manager-applet nm-connection-editor         polkitd pkexec         pavucontrol pulseaudio-utils alsa-utils         lxappearance qt5ct         fonts-dejavu fonts-font-awesome fonts-noto-color-emoji         papirus-icon-theme arc-theme         maim xdotool xinput xclip         brightnessctl playerctl         dex xsettingsd         gvfs-backends udiskie         python3 curl unzip         libnotify-bin $extra || warn "Certains paquets n'ont pas pu être installés (voir messages ci-dessus)."
 
-  # Optionnels (ne doivent pas faire échouer l'install)
-  $SUDO apt install -y xfce4-power-manager xfce4-screenshooter blueman arandr fonts-jetbrains-mono || true
+      # Optionnels (ne doivent pas faire échouer l'install)
+      run_root apt install -y xfce4-power-manager xfce4-screenshooter blueman arandr fonts-jetbrains-mono || true
+      ;;
+    arch)
+      log "Installation des paquets (pacman)..."
+      # shellcheck disable=SC2086
+      run_root pacman -Sy --needed --noconfirm         i3-wm i3status i3lock xss-lock         rofi dunst picom feh         konsole xfce4-terminal thunar thunar-archive-plugin         network-manager-applet nm-connection-editor         polkit         pavucontrol pulseaudio-utils alsa-utils         lxappearance qt5ct         ttf-dejavu ttf-font-awesome noto-fonts-emoji         papirus-icon-theme arc-gtk-theme         maim xdotool xorg-xinput xclip         brightnessctl playerctl         dex xsettingsd         gvfs udiskie         python curl unzip libnotify $extra || warn "Certains paquets n'ont pas pu être installés."
+      ;;
+    *)
+      warn "Famille OS non supportée automatiquement ($OS_ID). Installe les paquets manuellement (voir README)."
+      ;;
+  esac
 }
 
 deploy_configs() {
   log "Déploiement des configs..."
 
-  mkdir -p "$HOME/.config/i3" "$HOME/.config/i3status" "$HOME/.config/rofi" \
-           "$HOME/.config/dunst" "$HOME/.config/picom" "$HOME/.config/gtk-3.0" \
-           "$HOME/.local/share/konsole" "$HOME/Pictures/wallpapers" \
-           "$HOME/Pictures/Screenshots" "$STATE_DIR/themes" "$STATE_DIR/scripts"
+  run mkdir -p "$HOME/.config/i3" "$HOME/.config/i3status" "$HOME/.config/rofi"            "$HOME/.config/dunst" "$HOME/.config/picom" "$HOME/.config/gtk-3.0"            "$HOME/.local/share/konsole" "$HOME/Pictures/wallpapers"            "$HOME/Pictures/Screenshots" "$STATE_DIR/themes" "$STATE_DIR/scripts" "$STATE_DIR/lib" "$STATE_DIR/bin"
 
   # i3
-  cp -f "$REPO_DIR/config/i3/config" "$HOME/.config/i3/config"
-  cp -f "$REPO_DIR/config/i3/altf4.sh" "$HOME/.config/i3/altf4.sh"
-  cp -f "$REPO_DIR/config/i3/touchpad-natural-scroll.sh" "$HOME/.config/i3/touchpad-natural-scroll.sh"
-  cp -f "$REPO_DIR/config/i3/powermenu.sh" "$HOME/.config/i3/powermenu.sh"
-  cp -f "$REPO_DIR/config/i3/statusbar.sh" "$HOME/.config/i3/statusbar.sh"
-  cp -f "$REPO_DIR/config/i3/toggle-keyboard.sh" "$HOME/.config/i3/toggle-keyboard.sh"
-  chmod +x "$HOME/.config/i3/"*.sh
+  run cp -f "$REPO_DIR/config/i3/config" "$HOME/.config/i3/config"
+  run cp -f "$REPO_DIR/config/i3/altf4.sh" "$HOME/.config/i3/altf4.sh"
+  run cp -f "$REPO_DIR/config/i3/touchpad-natural-scroll.sh" "$HOME/.config/i3/touchpad-natural-scroll.sh"
+  run cp -f "$REPO_DIR/config/i3/powermenu.sh" "$HOME/.config/i3/powermenu.sh"
+  run cp -f "$REPO_DIR/config/i3/statusbar.sh" "$HOME/.config/i3/statusbar.sh"
+  run cp -f "$REPO_DIR/config/i3/toggle-keyboard.sh" "$HOME/.config/i3/toggle-keyboard.sh"
+  run cp -f "$REPO_DIR/config/i3/lock.sh" "$HOME/.config/i3/lock.sh"
+  run cp -f "$REPO_DIR/config/i3/theme-menu.sh" "$HOME/.config/i3/theme-menu.sh"
+  run chmod +x "$HOME/.config/i3/"*.sh
 
   # i3status
-  cp -f "$REPO_DIR/config/i3status/config" "$HOME/.config/i3status/config"
+  run cp -f "$REPO_DIR/config/i3status/config" "$HOME/.config/i3status/config"
 
   # rofi
-  cp -f "$REPO_DIR/config/rofi/config.rasi" "$HOME/.config/rofi/config.rasi"
-  cp -f "$REPO_DIR/config/rofi/theme.rasi" "$HOME/.config/rofi/theme.rasi"
+  run cp -f "$REPO_DIR/config/rofi/config.rasi" "$HOME/.config/rofi/config.rasi"
+  run cp -f "$REPO_DIR/config/rofi/theme.rasi" "$HOME/.config/rofi/theme.rasi"
 
   # dunst
-  cp -f "$REPO_DIR/config/dunst/dunstrc" "$HOME/.config/dunst/dunstrc"
+  run cp -f "$REPO_DIR/config/dunst/dunstrc" "$HOME/.config/dunst/dunstrc"
 
   # picom
-  cp -f "$REPO_DIR/config/picom/picom.conf" "$HOME/.config/picom/picom.conf"
+  run cp -f "$REPO_DIR/config/picom/picom.conf" "$HOME/.config/picom/picom.conf"
 
   # gtk
-  cp -f "$REPO_DIR/config/gtk-3.0/settings.ini" "$HOME/.config/gtk-3.0/settings.ini"
-  cp -f "$REPO_DIR/config/gtk-3.0/gtkrc-2.0" "$HOME/.gtkrc-2.0"
+  run cp -f "$REPO_DIR/config/gtk-3.0/settings.ini" "$HOME/.config/gtk-3.0/settings.ini"
+  run cp -f "$REPO_DIR/config/gtk-3.0/gtkrc-2.0" "$HOME/.gtkrc-2.0"
 
   # konsole
-  cp -f "$REPO_DIR/config/konsole/Profile 1.profile" "$HOME/.local/share/konsole/Profile 1.profile"
-  cp -f "$REPO_DIR/config/konsole/LimeDark.colorscheme" "$HOME/.local/share/konsole/LimeDark.colorscheme"
-  cp -f "$REPO_DIR/config/konsole/konsolerc" "$HOME/.config/konsolerc"
+  run cp -f "$REPO_DIR/config/konsole/Profile 1.profile" "$HOME/.local/share/konsole/Profile 1.profile"
+  run cp -f "$REPO_DIR/config/konsole/LimeDark.colorscheme" "$HOME/.local/share/konsole/LimeDark.colorscheme"
+  run cp -f "$REPO_DIR/config/konsole/konsolerc" "$HOME/.config/konsolerc"
 
   # wallpaper
-  cp -f "$REPO_DIR/wallpapers/City_dark.png" "$HOME/Pictures/wallpapers/City_dark.png"
+  run cp -f "$REPO_DIR/wallpapers/City_dark.png" "$HOME/Pictures/wallpapers/City_dark.png"
 
-  # themes + scripts (for switching later)
-  cp -r "$REPO_DIR/themes/." "$STATE_DIR/themes/"
-  mkdir -p "$STATE_DIR/scripts"
-  cp -f "$REPO_DIR/scripts/apply-theme.sh" "$STATE_DIR/scripts/apply-theme.sh"
-  cp -f "$REPO_DIR/scripts/install-login.sh" "$STATE_DIR/scripts/install-login.sh"
-  cp -f "$REPO_DIR/scripts/check.sh" "$STATE_DIR/scripts/check.sh"
-  chmod +x "$STATE_DIR/scripts/"*.sh
+  # themes + scripts + cli (for switching/updating later)
+  run cp -r "$REPO_DIR/themes/." "$STATE_DIR/themes/"
+  run cp -r "$REPO_DIR/scripts/." "$STATE_DIR/scripts/"
+  run cp -r "$REPO_DIR/lib/." "$STATE_DIR/lib/"
+  run cp -r "$REPO_DIR/bin/." "$STATE_DIR/bin/"
+  run cp -f "$REPO_DIR/VERSION" "$STATE_DIR/VERSION"
+  run chmod +x "$STATE_DIR/scripts/"*.sh "$STATE_DIR/bin/"* 2>/dev/null || true
 
-  # convenience launcher
-  mkdir -p "$HOME/.local/bin"
-  cat > "$HOME/.local/bin/i3-lime-theme" << 'WRAP'
+  # convenience launchers
+  run mkdir -p "$HOME/.local/bin"
+  if [ "${I3LIME_DRY_RUN:-0}" = "1" ]; then
+    printf "\033[1;33m[dry-run]\033[0m write %s\n" "$HOME/.local/bin/i3-lime"
+    printf "\033[1;33m[dry-run]\033[0m write %s\n" "$HOME/.local/bin/i3-lime-theme"
+  else
+    cat > "$HOME/.local/bin/i3-lime" << 'WRAP'
+#!/usr/bin/env bash
+exec "$HOME/.config/i3-lime-setup/bin/i3-lime" "$@"
+WRAP
+    cat > "$HOME/.local/bin/i3-lime-theme" << 'WRAP'
 #!/usr/bin/env bash
 exec "$HOME/.config/i3-lime-setup/scripts/apply-theme.sh" "$@"
 WRAP
-  chmod +x "$HOME/.local/bin/i3-lime-theme"
+    chmod +x "$HOME/.local/bin/i3-lime" "$HOME/.local/bin/i3-lime-theme"
+  fi
 
   # xprofile
-  cat > "$HOME/.xprofile" << 'XPROFILE'
+  if [ "${I3LIME_DRY_RUN:-0}" = "1" ]; then
+    printf "\033[1;33m[dry-run]\033[0m write %s\n" "$HOME/.xprofile"
+  else
+    cat > "$HOME/.xprofile" << 'XPROFILE'
 # X profile for i3 session
 export XDG_CURRENT_DESKTOP=i3
 export QT_QPA_PLATFORMTHEME=qt5ct
@@ -227,21 +245,28 @@ export QT_QPA_PLATFORMTHEME=qt5ct
 # Clavier AZERTY (français)
 setxkbmap -layout fr -variant azerty
 XPROFILE
+  fi
 
   log "Configs déployées."
 }
 
 install_xorg_touchpad() {
-  if [ ! -d "/etc/X11/xorg.conf.d" ]; then
+  if [ ! -d "/etc/X11/xorg.conf.d" ] && [ "${I3LIME_DRY_RUN:-0}" != "1" ]; then
     log "Création de /etc/X11/xorg.conf.d..."
-    $SUDO mkdir -p /etc/X11/xorg.conf.d
+    run_root mkdir -p /etc/X11/xorg.conf.d
+  elif [ ! -d "/etc/X11/xorg.conf.d" ]; then
+    printf "\033[1;33m[dry-run]\033[0m mkdir -p /etc/X11/xorg.conf.d\n"
   fi
   log "Installation de la conf touchpad (scroll naturel)..."
-  $SUDO cp -f "$REPO_DIR/config/xorg/99-touchpad-natural.conf" /etc/X11/xorg.conf.d/99-touchpad-natural.conf
+  run_root cp -f "$REPO_DIR/config/xorg/99-touchpad-natural.conf" /etc/X11/xorg.conf.d/99-touchpad-natural.conf
 }
 
 apply_selected_theme() {
   log "Application du thème: $THEME"
+  if [ "${I3LIME_DRY_RUN:-0}" = "1" ]; then
+    printf "\033[1;33m[dry-run]\033[0m bash %s %s\n" "$STATE_DIR/scripts/apply-theme.sh" "$THEME"
+    return 0
+  fi
   bash "$STATE_DIR/scripts/apply-theme.sh" "$THEME" || {
     warn "Échec de l'application du thème via le script. Le thème lime par défaut reste en place."
   }
@@ -253,6 +278,10 @@ install_login_screen() {
   fi
   if [ -f "$REPO_DIR/scripts/install-login.sh" ]; then
     log "Configuration de l'écran de connexion (LightDM)..."
+    if [ "${I3LIME_DRY_RUN:-0}" = "1" ]; then
+      printf "\033[1;33m[dry-run]\033[0m bash %s %s\n" "$REPO_DIR/scripts/install-login.sh" "$THEME"
+      return 0
+    fi
     bash "$REPO_DIR/scripts/install-login.sh" "$THEME" || warn "Configuration de l'écran de connexion ignorée (voir messages ci-dessus)."
   else
     warn "scripts/install-login.sh introuvable."
@@ -267,6 +296,10 @@ install_nerd_font() {
   fi
 
   local font_dir="$HOME/.local/share/fonts/0xProtoNerdFont"
+  if [ "${I3LIME_DRY_RUN:-0}" = "1" ]; then
+    printf "\033[1;33m[dry-run]\033[0m install 0xProto Nerd Font into %s\n" "$font_dir"
+    return 0
+  fi
   mkdir -p "$font_dir"
 
   if need_cmd curl && need_cmd unzip; then
@@ -290,16 +323,16 @@ install_nerd_font() {
 post_install() {
   install_nerd_font
   log "Rafraîchissement du cache de polices..."
-  fc-cache -f >/dev/null 2>&1 || true
+  run fc-cache -f >/dev/null 2>&1 || true
 
   echo
-  log "Installation terminée."
+  log "Installation terminée${I3LIME_DRY_RUN:+ (dry-run)}."
   echo "  - Déconnecte-toi puis choisis la session 'i3' dans ton gestionnaire de connexion."
   echo "  - Ou lance: startx /usr/bin/i3"
-  echo "  - Raccourcis: Super+Enter terminal | Super+d lanceur | Super+l verrouiller"
+  echo "  - Raccourcis: Super+Enter terminal | Super+d lanceur | Super+l verrouiller | Super+Shift+t thèmes"
   echo "  - Bascule clavier FR/US: Ctrl+Space"
-  echo "  - Changer de thème plus tard: i3-lime-theme <nom>  (ou ~/.config/i3-lime-setup/scripts/apply-theme.sh <nom>)"
-  echo "  - Écran de connexion (LightDM): ./scripts/install-login.sh <theme>  (ou relancer avec --with-login)"
+  echo "  - CLI: i3-lime theme <nom> | i3-lime doctor | i3-lime list-themes"
+  echo "  - Écran de connexion (LightDM): i3-lime login <theme>  (ou relancer avec --with-login)"
   if [ "$DO_BACKUP" -eq 1 ] && [ -d "$BACKUP_DIR" ]; then
     echo "  - Backup de tes anciennes configs: $BACKUP_DIR"
   fi
@@ -314,6 +347,8 @@ main() {
   echo
 
   choose_theme
+  detect_os
+  log "OS détecté: ${OS_ID} (${OS_FAMILY}) | profil: ${PROFILE} | dry-run: ${I3LIME_DRY_RUN}"
 
   if [ "$DO_PACKAGES" -eq 1 ]; then
     install_packages
@@ -321,7 +356,7 @@ main() {
     warn "Installation des paquets ignorée (--no-packages)."
   fi
 
-  if [ "$DO_BACKUP" -eq 1 ]; then
+  if [ "$DO_BACKUP" -eq 1 ] && [ "$I3LIME_DRY_RUN" != "1" ]; then
     log "Sauvegarde des configs existantes..."
     backup_path "$HOME/.config/i3" "i3"
     backup_path "$HOME/.config/i3status" "i3status"
@@ -334,6 +369,8 @@ main() {
     backup_path "$HOME/.local/share/konsole/Profile 1.profile" "konsole-Profile-1.profile"
     backup_path "$HOME/.local/share/konsole/LimeDark.colorscheme" "konsole-LimeDark.colorscheme"
     backup_path "$HOME/.xprofile" "xprofile"
+  elif [ "$DO_BACKUP" -eq 1 ]; then
+    warn "Backup ignoré en dry-run."
   else
     warn "Backup ignoré (--no-backup)."
   fi

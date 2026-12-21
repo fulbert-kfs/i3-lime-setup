@@ -51,10 +51,12 @@ restore "konsole-LimeDark.colorscheme" "$HOME/.local/share/konsole/LimeDark.colo
 restore "xprofile" "$HOME/.xprofile"
 
 # Clean up installed helpers (only our known files)
-if [ -f "$LAUNCHER" ]; then
-  rm -f "$LAUNCHER"
-  log "Supprimé: $LAUNCHER"
-fi
+for f in "$HOME/.local/bin/i3-lime-theme" "$HOME/.local/bin/i3-lime"; do
+  if [ -f "$f" ]; then
+    rm -f "$f"
+    log "Supprimé: $f"
+  fi
+done
 if [ -d "$STATE_DIR" ]; then
   rm -rf "$STATE_DIR"
   log "Supprimé: $STATE_DIR"

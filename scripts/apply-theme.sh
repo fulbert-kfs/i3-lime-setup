@@ -6,8 +6,12 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 THEME="${1:-}"
-CONF_DIR="$HOME/.config"
+CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE_FILE="$CONF_DIR/i3-lime-setup/theme.env"
+THEMES_DIR="$REPO_DIR/themes"
+if [ ! -d "$THEMES_DIR" ] && [ -d "$CONF_DIR/i3-lime-setup/themes" ]; then
+  THEMES_DIR="$CONF_DIR/i3-lime-setup/themes"
+fi
 
 usage() {
   cat <<EOF
@@ -21,7 +25,7 @@ Commandes:
 EOF
   echo
   echo "Thèmes disponibles:"
-  for d in "$REPO_DIR"/themes/*/theme.env; do
+  for d in "$THEMES_DIR"/*/theme.env; do
     [ -f "$d" ] || continue
     # shellcheck disable=SC1090
     source "$d"
@@ -35,7 +39,7 @@ log() { printf "\033[1;32m==>\033[0m %s\n" "$*"; }
 case "${THEME}" in
   ""|-h|--help) usage; exit 0 ;;
   --list)
-    for d in "$REPO_DIR"/themes/*/theme.env; do
+    for d in "$THEMES_DIR"/*/theme.env; do
       [ -f "$d" ] || continue
       # shellcheck disable=SC1090
       source "$d"
@@ -55,7 +59,7 @@ case "${THEME}" in
     ;;
 esac
 
-THEME_FILE="$REPO_DIR/themes/$THEME/theme.env"
+THEME_FILE="$THEMES_DIR/$THEME/theme.env"
 if [ ! -f "$THEME_FILE" ]; then
   err "Thème inconnu: $THEME"
   echo
@@ -158,7 +162,7 @@ fi
 # --- konsole ---
 KONSOLE_DIR="$HOME/.local/share/konsole"
 PROFILE="$KONSOLE_DIR/Profile 1.profile"
-SCHEME_SRC="$REPO_DIR/themes/$THEME/${KONSOLE_SCHEME}.colorscheme"
+SCHEME_SRC="$THEMES_DIR/$THEME/${KONSOLE_SCHEME}.colorscheme"
 if [ -f "$SCHEME_SRC" ]; then
   mkdir -p "$KONSOLE_DIR"
   cp -f "$SCHEME_SRC" "$KONSOLE_DIR/${KONSOLE_SCHEME}.colorscheme"

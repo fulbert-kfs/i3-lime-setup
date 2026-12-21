@@ -9,9 +9,11 @@ Un script installe tout, déploie la config, et te laisse choisir ton **thème**
 
 - Installation en **une commande** (paquets + configs + fond d'écran + police)
 - **7 thèmes** inclus (lime, nord, catppuccin, graphite, omarchy, apple-dark, apple-light) + facile d'en créer un
+- **CLI `i3-lime`** : installer, changer de thème, diagnostiquer, mettre à jour
+- **Menu de thèmes** (`Super+Shift+T`) + écran de verrouillage synchronisé au thème
 - Config **lisible** et modifiable (variables de couleurs, scripts séparés)
 - Script d'**écran de connexion** LightDM (slick-greeter / lightdm-gtk-greeter)
-- `Makefile` + `scripts/check.sh` pour valider le projet
+- `Makefile` + `scripts/check.sh` + CI GitHub Actions
 - Sauvegarde automatique de tes anciennes configs + désinstallation propre
 
 ## Aperçu rapide
@@ -50,21 +52,21 @@ Puis déconnecte-toi et choisis la session **i3** dans LightDM/GDM/SDDM (ou `sta
 ### Options d'installation
 
 ```bash
-./install.sh --theme nord        # choisir le thème directement
-./install.sh --theme apple-dark  # thème Apple-inspired sombre
-./install.sh --list-themes       # lister les thèmes
-./install.sh --with-login        # configure aussi l'écran de connexion LightDM
-./install.sh --no-packages       # ne pas installer les paquets apt
-./install.sh --no-backup         # ne pas sauvegarder les configs existantes
+./install.sh --theme nord                 # choisir le thème directement
+./install.sh --theme apple-dark --profile laptop
+./install.sh --with-login                 # configure aussi l'écran de connexion LightDM
+./install.sh --dry-run --no-packages      # simuler sans rien modifier
+./install.sh --list-themes
 ./install.sh --help
 ```
 
-Équivalent Makefile :
+Équivalent CLI / Makefile :
 
 ```bash
-make install
-make install-no-packages
-make themes
+./bin/i3-lime install --theme omarchy --profile dev
+./bin/i3-lime theme --menu
+./bin/i3-lime doctor
+make install PROFILE=laptop
 make theme THEME=omarchy
 make login THEME=apple-dark
 make check
@@ -75,15 +77,31 @@ make check
 ## Changer de thème après installation
 
 ```bash
-i3-lime-theme nord
-# ou
-~/.config/i3-lime-setup/scripts/apply-theme.sh nord
+i3-lime theme nord
+# ou menu rofi
+i3-lime theme --menu
+# raccourci i3
+# Super+Shift+T
 ```
 
 Puis `i3-msg reload` (et rouvre Konsole pour le colorscheme).  
 Les thèmes sont copiés dans `~/.config/i3-lime-setup/themes/` lors de l'installation.
 
 Voir [themes/README.md](themes/README.md) pour créer ton propre thème.
+
+## CLI
+
+```bash
+i3-lime install --theme lime --profile laptop
+i3-lime theme nord
+i3-lime theme --menu
+i3-lime login apple-dark
+i3-lime doctor
+i3-lime check
+i3-lime update
+```
+
+Profils de paquets (`--profile`): `minimal`, `laptop`, `dev`, `pentest`.
 
 ## Raccourcis clavier
 
@@ -99,6 +117,7 @@ Voir [themes/README.md](themes/README.md) pour créer ton propre thème.
 | `Super + b` | Navigateur |
 | `Super + l` | Verrouiller + éteindre l'écran |
 | `Super + Shift + x` | Verrouiller |
+| `Super + Shift + t` | Menu de thèmes (rofi) |
 | `Ctrl + Space` | Basculer clavier FR (AZERTY) / US (QWERTY) |
 | `Super + j/k/o/;` | Focus gauche/bas/haut/droite |
 | `Super + Shift + j/k/o/;` | Déplacer la fenêtre |

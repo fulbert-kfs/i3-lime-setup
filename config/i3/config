@@ -38,7 +38,7 @@ tiling_drag modifier titlebar
 
 # --- Autostart ---
 exec --no-startup-id dex --autostart --environment i3
-exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock -c 0D151B
+exec --no-startup-id xss-lock --transfer-sleep-lock -- ~/.config/i3/lock.sh
 exec --no-startup-id nm-applet
 exec --no-startup-id /usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1
 exec --no-startup-id picom --config ~/.config/picom/picom.conf -b
@@ -62,6 +62,9 @@ bindsym $mod+Shift+d exec --no-startup-id rofi -show run
 
 # Window switcher
 bindsym $mod+Tab exec --no-startup-id rofi -show window
+
+# Theme switcher
+bindsym $mod+Shift+t exec --no-startup-id ~/.config/i3/theme-menu.sh
 
 # Change focus
 bindsym $mod+j focus left
@@ -171,9 +174,9 @@ bindsym $mod+Print exec --no-startup-id mkdir -p ~/Pictures/Screenshots && maim 
 bindsym Control+space exec --no-startup-id ~/.config/i3/toggle-keyboard.sh
 
 # --- Quick actions ---
-bindsym $mod+Shift+x exec --no-startup-id i3lock -c 0D151B
+bindsym $mod+Shift+x exec --no-startup-id ~/.config/i3/lock.sh
 # Super+L : verrouiller puis éteindre l'écran (style Windows/XFCE)
-bindsym $mod+l exec --no-startup-id "sh -c '(sleep 1 && xset dpms force off) & exec i3lock -c 0D151B'"
+bindsym $mod+l exec --no-startup-id "sh -c '(sleep 1 && xset dpms force off) & exec ~/.config/i3/lock.sh'"
 bindsym $mod+b exec --no-startup-id firefox-esr || firefox || x-www-browser
 bindsym $mod+e exec --no-startup-id thunar || pcmanfm || xdg-open ~
 
