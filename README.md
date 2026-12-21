@@ -2,7 +2,7 @@
 
 Configuration **i3wm** prête à l'emploi, propre et légère, avec un thème sombre **#0D151B** et un accent **#D2F04F** (lime). Pensée pour une installation Kali/Debian (X11) — un script installe les paquets et déploie la config en une commande.
 
-![preview](docs/preview.md)
+preview
 
 ## Aperçu
 
@@ -18,7 +18,7 @@ Configuration **i3wm** prête à l'emploi, propre et légère, avec un thème so
 
 ## Installation rapide
 
-```bash
+```
 git clone https://github.com/<TON_USER>/i3-lime-setup.git
 cd i3-lime-setup
 chmod +x install.sh
@@ -40,7 +40,7 @@ Puis déconnecte-toi et choisis la session **i3** dans LightDM/GDM/SDDM (ou `sta
 
 Options :
 
-```bash
+```
 ./install.sh --no-packages   # ne pas installer les paquets apt
 ./install.sh --no-backup     # ne pas sauvegarder les configs existantes
 ./install.sh --help
@@ -49,7 +49,7 @@ Options :
 ## Raccourcis clavier
 
 | Raccourci | Action |
-|---|---|
+| --- | --- |
 | `Super + Enter` | Terminal (Konsole) |
 | `Super + d` | Lanceur d'applications (rofi) |
 | `Super + Shift + d` | Lancer une commande (rofi run) |
@@ -86,7 +86,7 @@ Barre en bas, fine (16px), police `0xProto Nerd Font Mono` pour la barre uniquem
 
 ## Structure du repo
 
-```text
+```
 .
 ├── install.sh                  # Installeur (apt + déploiement)
 ├── uninstall.sh                # Restauration du dernier backup
@@ -122,7 +122,7 @@ Barre en bas, fine (16px), police `0xProto Nerd Font Mono` pour la barre uniquem
 
 ## Publier sur GitHub
 
-```bash
+```
 cd ~/Projets/i3-lime-setup
 # crée un repo vide sur GitHub puis :
 git remote add origin git@github.com:<TON_USER>/i3-lime-setup.git
@@ -131,4 +131,4 @@ git push -u origin main
 
 ## Licence
 
-MIT — voir [LICENSE](LICENSE).
+MIT - voir [LICENSE](LICENSE).
