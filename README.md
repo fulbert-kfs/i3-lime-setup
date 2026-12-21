@@ -29,7 +29,7 @@ Un script installe tout, déploie la config, et te laisse choisir ton **thème**
 ## Installation
 
 ```bash
-git clone https://github.com/<TON_USER>/i3-lime-setup.git
+git clone https://github.com/fulbert-kfs/i3-lime-setup.git
 cd i3-lime-setup
 chmod +x install.sh
 ./install.sh
@@ -208,7 +208,7 @@ Restaure le dernier backup trouvé dans `~/.config/i3-lime-backup/`.
 ```bash
 cd ~/Projets/i3-lime-setup
 # crée un repo vide sur GitHub puis :
-git remote add origin git@github.com:<TON_USER>/i3-lime-setup.git
+git remote add origin https://github.com/fulbert-kfs/i3-lime-setup.git
 git push -u origin main
 ```
 
