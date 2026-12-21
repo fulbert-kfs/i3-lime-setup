@@ -161,6 +161,16 @@ install_packages() {
       # shellcheck disable=SC2086
       run_root pacman -Sy --needed --noconfirm         i3-wm i3status i3lock xss-lock         rofi dunst picom feh         konsole xfce4-terminal thunar thunar-archive-plugin         network-manager-applet nm-connection-editor         polkit         pavucontrol pulseaudio-utils alsa-utils         lxappearance qt5ct         ttf-dejavu ttf-font-awesome noto-fonts-emoji         papirus-icon-theme arc-gtk-theme         maim xdotool xorg-xinput xclip         brightnessctl playerctl         dex xsettingsd         gvfs udiskie         python curl unzip libnotify $extra || warn "Certains paquets n'ont pas pu être installés."
       ;;
+    fedora)
+      log "Installation des paquets (dnf)..."
+      # shellcheck disable=SC2086
+      run_root dnf install -y         i3 i3status i3lock xss-lock         rofi dunst picom feh         konsole xfce4-terminal thunar thunar-archive-plugin         network-manager-applet nm-connection-editor         polkit         pavucontrol pulseaudio-utils alsa-utils         lxappearance qt5ct         dejavu-sans-mono-fonts fontawesome-fonts google-noto-emoji-fonts         papirus-icon-theme arc-theme         maim xdotool xinput xclip         brightnessctl playerctl         dex xsettingsd         gvfs udiskie         python3 curl unzip libnotify $extra || warn "Certains paquets n'ont pas pu être installés."
+      ;;
+    suse)
+      log "Installation des paquets (zypper)..."
+      # shellcheck disable=SC2086
+      run_root zypper --non-interactive install         i3 i3status i3lock xss-lock         rofi dunst picom feh         konsole xfce4-terminal thunar thunar-plugin-archive         NetworkManager-applet nm-connection-editor         polkit         pavucontrol pulseaudio-utils alsa-utils         lxappearance qt5ct         dejavu-fonts fontawesome-fonts noto-coloremoji-fonts         papirus-icon-theme arc-gtk-theme         maim xdotool xinput xclip         brightnessctl playerctl         dex xsettingsd         gvfs udiskie         python3 curl unzip libnotify-tools $extra || warn "Certains paquets n'ont pas pu être installés."
+      ;;
     *)
       warn "Famille OS non supportée automatiquement ($OS_ID). Installe les paquets manuellement (voir README)."
       ;;
@@ -170,7 +180,7 @@ install_packages() {
 deploy_configs() {
   log "Déploiement des configs..."
 
-  run mkdir -p "$HOME/.config/i3" "$HOME/.config/i3status" "$HOME/.config/rofi"            "$HOME/.config/dunst" "$HOME/.config/picom" "$HOME/.config/gtk-3.0"            "$HOME/.local/share/konsole" "$HOME/Pictures/wallpapers"            "$HOME/Pictures/Screenshots" "$STATE_DIR/themes" "$STATE_DIR/scripts" "$STATE_DIR/lib" "$STATE_DIR/bin"
+  run mkdir -p "$HOME/.config/i3" "$HOME/.config/i3status" "$HOME/.config/rofi"            "$HOME/.config/dunst" "$HOME/.config/picom" "$HOME/.config/gtk-3.0"            "$HOME/.local/share/konsole" "$HOME/Pictures/wallpapers"            "$HOME/Pictures/Screenshots" "$STATE_DIR/themes" "$STATE_DIR/scripts" "$STATE_DIR/lib" "$STATE_DIR/bin" "$STATE_DIR/config" "$STATE_DIR/templates"
 
   # i3
   run cp -f "$REPO_DIR/config/i3/config" "$HOME/.config/i3/config"
@@ -189,6 +199,8 @@ deploy_configs() {
   # rofi
   run cp -f "$REPO_DIR/config/rofi/config.rasi" "$HOME/.config/rofi/config.rasi"
   run cp -f "$REPO_DIR/config/rofi/theme.rasi" "$HOME/.config/rofi/theme.rasi"
+  run cp -f "$REPO_DIR/config/rofi/powermenu.rasi" "$HOME/.config/rofi/powermenu.rasi"
+  run cp -f "$REPO_DIR/config/rofi/confirm.rasi" "$HOME/.config/rofi/confirm.rasi"
 
   # dunst
   run cp -f "$REPO_DIR/config/dunst/dunstrc" "$HOME/.config/dunst/dunstrc"
@@ -208,11 +220,13 @@ deploy_configs() {
   # wallpaper
   run cp -f "$REPO_DIR/wallpapers/City_dark.png" "$HOME/Pictures/wallpapers/City_dark.png"
 
-  # themes + scripts + cli (for switching/updating later)
+  # themes + scripts + cli + config templates (for switching/updating later)
   run cp -r "$REPO_DIR/themes/." "$STATE_DIR/themes/"
   run cp -r "$REPO_DIR/scripts/." "$STATE_DIR/scripts/"
   run cp -r "$REPO_DIR/lib/." "$STATE_DIR/lib/"
   run cp -r "$REPO_DIR/bin/." "$STATE_DIR/bin/"
+  run cp -r "$REPO_DIR/config/." "$STATE_DIR/config/"
+  run cp -r "$REPO_DIR/templates/." "$STATE_DIR/templates/" 2>/dev/null || true
   run cp -f "$REPO_DIR/VERSION" "$STATE_DIR/VERSION"
   run chmod +x "$STATE_DIR/scripts/"*.sh "$STATE_DIR/bin/"* 2>/dev/null || true
 
@@ -259,6 +273,25 @@ install_xorg_touchpad() {
   fi
   log "Installation de la conf touchpad (scroll naturel)..."
   run_root cp -f "$REPO_DIR/config/xorg/99-touchpad-natural.conf" /etc/X11/xorg.conf.d/99-touchpad-natural.conf
+}
+
+save_install_state() {
+  local state_file="$STATE_DIR/install.env"
+  if [ "${I3LIME_DRY_RUN:-0}" = "1" ]; then
+    printf "\033[1;33m[dry-run]\033[0m write %s\n" "$state_file"
+    return 0
+  fi
+  mkdir -p "$STATE_DIR"
+  cat > "$state_file" <<EOF
+INSTALL_PROFILE="$PROFILE"
+INSTALL_THEME="$THEME"
+INSTALL_OS_ID="$OS_ID"
+INSTALL_OS_FAMILY="$OS_FAMILY"
+INSTALL_WITH_LOGIN="$DO_LOGIN"
+INSTALL_PACKAGES="$DO_PACKAGES"
+INSTALL_DATE="$(date -Iseconds)"
+INSTALL_VERSION="$I3LIME_VERSION"
+EOF
 }
 
 apply_selected_theme() {
@@ -333,6 +366,7 @@ post_install() {
   echo "  - Bascule clavier FR/US: Ctrl+Space"
   echo "  - CLI: i3-lime theme <nom> | i3-lime doctor | i3-lime list-themes"
   echo "  - Écran de connexion (LightDM): i3-lime login <theme>  (ou relancer avec --with-login)"
+  echo "  - Rollback: ./uninstall.sh (restaure le dernier backup)"
   if [ "$DO_BACKUP" -eq 1 ] && [ -d "$BACKUP_DIR" ]; then
     echo "  - Backup de tes anciennes configs: $BACKUP_DIR"
   fi
@@ -376,6 +410,7 @@ main() {
   fi
 
   deploy_configs
+  save_install_state
   apply_selected_theme
   install_xorg_touchpad
   install_login_screen

@@ -12,10 +12,13 @@ options="  Verrouiller
   Éteindre
   Éteindre l'écran"
 
-chosen=$(printf "%s\n" "$options" | rofi -dmenu -i -p "Power" -theme-str 'window {width: 420px;} listview {lines: 7;}') || exit 0
+theme_args=()
+[ -f "$HOME/.config/rofi/powermenu.rasi" ] && theme_args=(-theme "$HOME/.config/rofi/powermenu.rasi")
+
+chosen=$(printf "%s\n" "$options" | rofi -dmenu -i -p "Power" "${theme_args[@]}" -theme-str 'window {width: 420px;} listview {lines: 7;}') || exit 0
 
 case "$chosen" in
-  *"Verrouiller"*) "$lock_cmd" ;;
+  *"Verrouiller"*) bash -lc "$lock_cmd" ;;
   *"Mettre en veille"*) systemctl suspend ;;
   *"Hibernation"*) systemctl hibernate ;;
   *"Déconnexion"*) i3-msg exit ;;

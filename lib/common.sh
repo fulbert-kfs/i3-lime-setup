@@ -56,11 +56,14 @@ detect_os() {
     OS_LIKE="${ID_LIKE:-}"
   fi
   case "$OS_ID" in
-    debian|ubuntu|kali|linuxmint|pop) OS_FAMILY="debian" ;;
-    arch|endeavouros|manjaro) OS_FAMILY="arch" ;;
+    debian|ubuntu|kali|linuxmint|pop|elementary) OS_FAMILY="debian" ;;
+    arch|endeavouros|manjaro|cachyos) OS_FAMILY="arch" ;;
+    fedora) OS_FAMILY="fedora" ;;
+    opensuse*|sles) OS_FAMILY="suse" ;;
     *)
       if [[ "$OS_LIKE" == *debian* ]] || [[ "$OS_LIKE" == *ubuntu* ]]; then OS_FAMILY="debian"
       elif [[ "$OS_LIKE" == *arch* ]]; then OS_FAMILY="arch"
+      elif [[ "$OS_LIKE" == *fedora* ]] || [[ "$OS_LIKE" == *rhel* ]]; then OS_FAMILY="fedora"
       else OS_FAMILY="unknown"; fi
       ;;
   esac

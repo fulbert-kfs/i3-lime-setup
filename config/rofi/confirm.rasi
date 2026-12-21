@@ -1,0 +1,3 @@
+@theme "powermenu"
+window { width: 320px; }
+listview { lines: 2; }

@@ -16,11 +16,15 @@ Commands:
   install [options]         Install/deploy setup (see: i3-lime install --help)
   theme <name|--list|--current|--menu>
                             Apply/list/select theme
+  new-theme <name> [opts]   Create a new theme from templates
   login [theme]             Configure LightDM login screen for a theme
   doctor                    Check system and installation health
   check                     Run project validation checks
   update                    Pull latest changes from git origin (repo checkout)
+  rollback                  Restore latest backup (alias for uninstall flow)
+  bootstrap [install opts]  Clone/update repo to standard location and install
   list-themes               List available themes
+  list-profiles             List available package profiles
   version                   Show version
   help                      Show this help
 
@@ -29,6 +33,7 @@ Examples:
   i3-lime install --dry-run --no-packages --theme omarchy
   i3-lime theme nord
   i3-lime theme --menu
+  i3-lime new-theme mytheme --accent "#7aa2f7" --bg "#1a1b26"
   i3-lime doctor
 EOF
 }
@@ -57,6 +62,24 @@ case "$cmd" in
     ;;
   update)
     exec bash "$ROOT/scripts/update.sh" "$@"
+    ;;
+  rollback)
+    exec bash "$ROOT/scripts/rollback.sh" "$@"
+    ;;
+  bootstrap)
+    exec bash "$ROOT/scripts/bootstrap.sh" "$@"
+    ;;
+  new-theme)
+    exec bash "$ROOT/scripts/new-theme.sh" "$@"
+    ;;
+  list-profiles|profiles)
+    for f in "$ROOT"/profiles/*.env; do
+      [ -f "$f" ] || continue
+      # shellcheck disable=SC1090
+      source "$f"
+      printf "%-10s %s
+" "${PROFILE_NAME:-$(basename "$f" .env)}" "${PROFILE_LABEL:-}"
+    done
     ;;
   list-themes|themes)
     exec bash "$ROOT/scripts/apply-theme.sh" --list

@@ -17,6 +17,7 @@ done
 for f in config/i3/altf4.sh config/i3/lock.sh config/i3/powermenu.sh config/i3/theme-menu.sh config/i3/toggle-keyboard.sh config/i3/touchpad-natural-scroll.sh; do
   bash -n "$f"
 done
+bash -n bin/i3-lime
 ok "scripts bash"
 
 echo "==> Syntaxe python"
@@ -27,12 +28,13 @@ echo "==> Fichiers requis"
 required=(
   install.sh uninstall.sh README.md LICENSE Makefile VERSION CHANGELOG.md
   bin/i3-lime lib/common.sh
-  config/i3/config config/i3status/config config/rofi/config.rasi config/rofi/theme.rasi
+  config/i3/config config/i3status/config config/rofi/config.rasi config/rofi/theme.rasi config/rofi/powermenu.rasi config/rofi/confirm.rasi
   config/dunst/dunstrc config/picom/picom.conf config/gtk-3.0/settings.ini config/gtk-3.0/gtkrc-2.0
   config/konsole/konsolerc "config/konsole/Profile 1.profile"
   config/lightdm/lightdm-gtk-greeter.conf config/lightdm/slick-greeter.conf
   config/i3/lock.sh config/i3/theme-menu.sh config/i3/powermenu.sh config/i3/statusbar.sh
-  scripts/apply-theme.sh scripts/install-login.sh scripts/doctor.sh scripts/update.sh scripts/theme-menu.sh scripts/check.sh
+  scripts/apply-theme.sh scripts/install-login.sh scripts/doctor.sh scripts/update.sh scripts/theme-menu.sh scripts/check.sh scripts/bootstrap.sh scripts/rollback.sh scripts/new-theme.sh
+  templates/theme.env.tmpl templates/Konsole.colorscheme.tmpl
   wallpapers/City_dark.png
   .github/workflows/ci.yml
 )

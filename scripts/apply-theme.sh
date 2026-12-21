@@ -159,6 +159,31 @@ print('rofi ok')
 PY
 fi
 
+# --- rofi powermenu theme ---
+ROFI_PM="$CONF_DIR/rofi/powermenu.rasi"
+[ -f "$ROFI_PM" ] || { [ -f "$REPO_DIR/config/rofi/powermenu.rasi" ] && mkdir -p "$CONF_DIR/rofi" && cp -f "$REPO_DIR/config/rofi/powermenu.rasi" "$ROFI_PM"; }
+[ -f "$CONF_DIR/rofi/confirm.rasi" ] || { [ -f "$REPO_DIR/config/rofi/confirm.rasi" ] && mkdir -p "$CONF_DIR/rofi" && cp -f "$REPO_DIR/config/rofi/confirm.rasi" "$CONF_DIR/rofi/confirm.rasi"; }
+if [ -f "$ROFI_PM" ]; then
+  python3 - "$ROFI_PM" "$BG" "$BG2" "$ACCENT" "$FG" "$FG_DIM" "$BLACK" "$ACCENT" "$URGENT" <<'PY2'
+import sys,re
+path,bg,bg2,sel,fg,fgalt,fgsel,border,urgent=sys.argv[1:10]
+t=open(path).read()
+repls={
+ r'bg:\s*#[0-9A-Fa-f]+;':f'bg: {bg};',
+ r'bg-alt:\s*#[0-9A-Fa-f]+;':f'bg-alt: {bg2};',
+ r'bg-selected:\s*#[0-9A-Fa-f]+;':f'bg-selected: {sel};',
+ r'\bfg:\s*#[0-9A-Fa-f]+;':f'fg: {fg};',
+ r'fg-alt:\s*#[0-9A-Fa-f]+;':f'fg-alt: {fgalt};',
+ r'fg-selected:\s*#[0-9A-Fa-f]+;':f'fg-selected: {fgsel};',
+ r'border-color:\s*#[0-9A-Fa-f]+;':f'border-color: {border};',
+ r'urgent:\s*#[0-9A-Fa-f]+;':f'urgent: {urgent};',
+}
+for p,r in repls.items(): t=re.sub(p,r,t)
+open(path,'w').write(t)
+print('rofi powermenu ok')
+PY2
+fi
+
 # --- konsole ---
 KONSOLE_DIR="$HOME/.local/share/konsole"
 PROFILE="$KONSOLE_DIR/Profile 1.profile"
