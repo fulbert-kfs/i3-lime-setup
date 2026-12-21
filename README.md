@@ -115,9 +115,19 @@ Barre en bas, fine (16px), police `0xProto Nerd Font Mono` pour la barre uniquem
 ## Dépannage
 
 - **i3 n'apparaît pas dans LightDM** : vérifie `ls /usr/share/xsessions/i3.desktop` et que `i3` est installé (`which i3`).
-- **Pas d'icônes dans la barre** : installe une Nerd Font (`fonts-jetbrains-mono` ou 0xProto Nerd Font) puis `fc-cache -fv`.
+- **Pas d'icônes dans la barre** : la barre utilise `0xProto Nerd Font Mono`. L'installateur tente de la télécharger automatiquement (curl+unzip). Sinon installe-la depuis https://www.nerdfonts.com/font-downloads puis `fc-cache -fv`.
 - **Scroll touchpad non inversé** : vérifie `xinput list-props "SynPS/2 Synaptics TouchPad" | grep Natural` (doit être à `1`). La conf Xorg est dans `/etc/X11/xorg.conf.d/99-touchpad-natural.conf`.
 - **Pas de réseau dans la barre** : `nm-applet` doit tourner (autostarté par la config i3).
+- **Le bouton ⏻ ne répond pas** : redémarre i3 (`Super+Shift+R`).
+
+## Publier sur GitHub
+
+```bash
+cd ~/Projets/i3-lime-setup
+# crée un repo vide sur GitHub puis :
+git remote add origin git@github.com:<TON_USER>/i3-lime-setup.git
+git push -u origin main
+```
 
 ## Licence
 

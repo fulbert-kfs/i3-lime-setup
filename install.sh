@@ -152,7 +152,36 @@ install_xorg_touchpad() {
   $SUDO cp -f "$REPO_DIR/config/xorg/99-touchpad-natural.conf" /etc/X11/xorg.conf.d/99-touchpad-natural.conf
 }
 
+install_nerd_font() {
+  # La barre utilise 0xProto Nerd Font Mono. On l'installe si absente.
+  if fc-list 2>/dev/null | grep -qi "0xProto Nerd Font Mono"; then
+    log "Police 0xProto Nerd Font Mono déjà présente."
+    return 0
+  fi
+
+  local font_dir="$HOME/.local/share/fonts/0xProtoNerdFont"
+  mkdir -p "$font_dir"
+
+  if need_cmd curl && need_cmd unzip; then
+    log "Téléchargement de 0xProto Nerd Font..."
+    local tmpzip
+    tmpzip="$(mktemp /tmp/0xProto.XXXXXX.zip)"
+    if curl -fL --retry 3 -o "$tmpzip" "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/0xProto.zip"; then
+      unzip -o -q "$tmpzip" -d "$font_dir"
+      rm -f "$tmpzip"
+      log "0xProto Nerd Font installée dans $font_dir"
+    else
+      warn "Téléchargement de la Nerd Font échoué. Installe-la manuellement (voir README)."
+      rm -f "$tmpzip"
+    fi
+  else
+    warn "curl/unzip manquant — impossible d'installer automatiquement 0xProto Nerd Font."
+    warn "Installe-la depuis https://www.nerdfonts.com/font-downloads puis relance fc-cache -fv."
+  fi
+}
+
 post_install() {
+  install_nerd_font
   log "Rafraîchissement du cache de polices..."
   fc-cache -f >/dev/null 2>&1 || true
 
