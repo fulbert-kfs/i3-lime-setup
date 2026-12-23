@@ -4,13 +4,19 @@ set -euo pipefail
 # Apply a theme to the deployed config in $HOME.
 # Usage: apply-theme.sh <theme-name|--list|--current>
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 THEME="${1:-}"
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE_FILE="$CONF_DIR/i3-lime-setup/theme.env"
 THEMES_DIR="$REPO_DIR/themes"
 if [ ! -d "$THEMES_DIR" ] && [ -d "$CONF_DIR/i3-lime-setup/themes" ]; then
   THEMES_DIR="$CONF_DIR/i3-lime-setup/themes"
+fi
+# when script is installed alone, fall back to state dir as root
+if [ ! -d "$THEMES_DIR" ] && [ -d "$CONF_DIR/i3-lime-setup/themes" ]; then
+  REPO_DIR="$CONF_DIR/i3-lime-setup"
+  THEMES_DIR="$REPO_DIR/themes"
 fi
 
 usage() {
@@ -130,6 +136,15 @@ fi
 
 # --- rofi theme ---
 ROFI="$CONF_DIR/rofi/theme.rasi"
+if [ ! -f "$ROFI" ]; then
+  # fallback: try common names on existing systems
+  for cand in "$CONF_DIR/rofi/"*.rasi; do
+    [ -f "$cand" ] || continue
+    base="$(basename "$cand")"
+    case "$base" in config.rasi|powermenu.rasi|confirm.rasi) continue ;; esac
+    ROFI="$cand"; break
+  done
+fi
 if [ -f "$ROFI" ]; then
   python3 - "$ROFI" "$BG" "$BG2" "$BG3" "$FG_DIM" "$FG" "$ACCENT" "$URGENT" "$BLACK" "$THEME_LABEL" <<'PY'
 import sys,re
@@ -161,8 +176,14 @@ fi
 
 # --- rofi powermenu theme ---
 ROFI_PM="$CONF_DIR/rofi/powermenu.rasi"
-[ -f "$ROFI_PM" ] || { [ -f "$REPO_DIR/config/rofi/powermenu.rasi" ] && mkdir -p "$CONF_DIR/rofi" && cp -f "$REPO_DIR/config/rofi/powermenu.rasi" "$ROFI_PM"; }
-[ -f "$CONF_DIR/rofi/confirm.rasi" ] || { [ -f "$REPO_DIR/config/rofi/confirm.rasi" ] && mkdir -p "$CONF_DIR/rofi" && cp -f "$REPO_DIR/config/rofi/confirm.rasi" "$CONF_DIR/rofi/confirm.rasi"; }
+for src in "$REPO_DIR/config/rofi/powermenu.rasi" "$CONF_DIR/i3-lime-setup/config/rofi/powermenu.rasi"; do
+  [ -f "$ROFI_PM" ] && break
+  [ -f "$src" ] && mkdir -p "$CONF_DIR/rofi" && cp -f "$src" "$ROFI_PM"
+done
+for src in "$REPO_DIR/config/rofi/confirm.rasi" "$CONF_DIR/i3-lime-setup/config/rofi/confirm.rasi"; do
+  [ -f "$CONF_DIR/rofi/confirm.rasi" ] && break
+  [ -f "$src" ] && mkdir -p "$CONF_DIR/rofi" && cp -f "$src" "$CONF_DIR/rofi/confirm.rasi"
+done
 if [ -f "$ROFI_PM" ]; then
   python3 - "$ROFI_PM" "$BG" "$BG2" "$ACCENT" "$FG" "$FG_DIM" "$BLACK" "$ACCENT" "$URGENT" <<'PY2'
 import sys,re
@@ -186,19 +207,30 @@ fi
 
 # --- konsole ---
 KONSOLE_DIR="$HOME/.local/share/konsole"
-PROFILE="$KONSOLE_DIR/Profile 1.profile"
+PROFILE=""
+if [ -f "$CONF_DIR/konsolerc" ]; then
+  defp=$(grep -E '^DefaultProfile=' "$CONF_DIR/konsolerc" 2>/dev/null | head -1 | cut -d= -f2- || true)
+  if [ -n "$defp" ] && [ -f "$KONSOLE_DIR/$defp" ]; then PROFILE="$KONSOLE_DIR/$defp"; fi
+fi
+if [ -z "$PROFILE" ]; then PROFILE="$KONSOLE_DIR/Profile 1.profile"; fi
+if [ ! -f "$PROFILE" ]; then
+  for cand in "$KONSOLE_DIR"/*.profile; do [ -f "$cand" ] && PROFILE="$cand" && break; done
+fi
 SCHEME_SRC="$THEMES_DIR/$THEME/${KONSOLE_SCHEME}.colorscheme"
 if [ -f "$SCHEME_SRC" ]; then
   mkdir -p "$KONSOLE_DIR"
   cp -f "$SCHEME_SRC" "$KONSOLE_DIR/${KONSOLE_SCHEME}.colorscheme"
   log "Konsole colorscheme: ${KONSOLE_SCHEME}"
 fi
-if [ -f "$PROFILE" ]; then
+if [ -n "${PROFILE:-}" ] && [ -f "$PROFILE" ]; then
   python3 - "$PROFILE" "$KONSOLE_SCHEME" <<'PY'
 import sys,re
 path,scheme=sys.argv[1:3]
 t=open(path).read()
-t=re.sub(r'^ColorScheme=.*$', f'ColorScheme={scheme}', t, flags=re.M)
+if re.search(r'^ColorScheme=.*$', t, re.M):
+    t=re.sub(r'^ColorScheme=.*$', f'ColorScheme={scheme}', t, flags=re.M)
+else:
+    t=t.rstrip()+"\n[Appearance]\nColorScheme="+scheme+"\n"
 open(path,'w').write(t)
 print('konsole profile ok')
 PY

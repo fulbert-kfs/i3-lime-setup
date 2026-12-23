@@ -16,6 +16,7 @@ Commands:
   install [options]         Install/deploy setup (see: i3-lime install --help)
   theme <name|--list|--current|--menu>
                             Apply/list/select theme
+  color [options]           Change custom colors or reset to base (lime)
   new-theme <name> [opts]   Create a new theme from templates
   login [theme]             Configure LightDM login screen for a theme
   doctor                    Check system and installation health
@@ -50,6 +51,9 @@ case "$cmd" in
       exec bash "$ROOT/scripts/theme-menu.sh"
     fi
     exec bash "$ROOT/scripts/apply-theme.sh" "$@"
+    ;;
+  color|colors)
+    exec bash "$ROOT/scripts/set-colors.sh" "$@"
     ;;
   login)
     exec bash "$ROOT/scripts/install-login.sh" "${1:-$(current_theme_name)}"

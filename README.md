@@ -92,6 +92,7 @@ Profils de paquets (`--profile`): `minimal`, `laptop`, `dev`, `pentest`.
 - **GTK/icônes** (Papirus, thème sombre/clair selon le thème)
 - **feh** (fond d'écran `~/Pictures/wallpapers/City_dark.png`)
 - **Lock** : script `~/.config/i3/lock.sh` synchronisé au thème (i3lock-color si dispo)
+- **Presse-papier** : `xfce4-clipman` + menu rofi (`Super+Shift+V`) + bouton dans la barre
 - Police de la barre : **0xProto Nerd Font Mono** (téléchargée automatiquement si absente)
 
 ## Raccourcis clavier
@@ -107,6 +108,7 @@ Profils de paquets (`--profile`): `minimal`, `laptop`, `dev`, `pentest`.
 | `Super + l` | Verrouiller + éteindre l'écran |
 | `Super + Shift + x` | Verrouiller |
 | `Super + Shift + t` | Menu de thèmes (rofi) |
+| `Super + Shift + v` | Historique presse-papier (rofi/xfce4-clipman) |
 | `Ctrl + Space` | Basculer clavier FR (AZERTY) / US (QWERTY) |
 | `Super + 1..4` | Workspaces: `all`, `dev`, `sys`, `sec` |
 | `Super + Shift + 1..4` | Déplacer la fenêtre vers un workspace |
@@ -129,10 +131,29 @@ i3-lime theme nord
 i3-lime theme --menu
 # raccourci i3
 # Super+Shift+T
+
+# Couleurs personnalisées
+i3-lime color --accent "#7aa2f7" --bg "#1a1b26" --fg "#c0caf5"
+i3-lime color --show
+i3-lime color --reset   # revient au thème/couleurs de base (lime)
 ```
 
 Puis `i3-msg reload` (et rouvre Konsole pour le colorscheme).  
 Les thèmes sont copiés dans `~/.config/i3-lime-setup/themes/` lors de l'installation.
+
+## Couleurs personnalisées
+
+Tu peux modifier les couleurs sans créer un thème complet :
+
+```bash
+i3-lime color --show
+i3-lime color --accent "#7aa2f7" --accent2 "#5e8bd8"
+i3-lime color --bg "#1a1b26" --bg2 "#24283b" --bg3 "#414868"
+i3-lime color --fg "#c0caf5" --fg-dim "#9aa5ce"
+i3-lime color --reset
+```
+
+`--reset` remet les couleurs de base actuelles (thème `lime`).
 
 ## Créer un nouveau thème
 

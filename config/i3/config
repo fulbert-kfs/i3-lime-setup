@@ -43,6 +43,7 @@ exec --no-startup-id nm-applet
 exec --no-startup-id /usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1
 exec --no-startup-id picom --config ~/.config/picom/picom.conf -b
 exec --no-startup-id dunst
+exec --no-startup-id xfce4-clipman &
 exec --no-startup-id feh --bg-fill ~/Pictures/wallpapers/City_dark.png
 exec --no-startup-id xsettingsd &
 exec --no-startup-id setxkbmap -layout fr -variant azerty
@@ -62,6 +63,9 @@ bindsym $mod+Shift+d exec --no-startup-id rofi -show run
 
 # Window switcher
 bindsym $mod+Tab exec --no-startup-id rofi -show window
+
+# Clipboard history
+bindsym $mod+Shift+v exec --no-startup-id ~/.config/i3/clipboard-menu.sh
 
 # Theme switcher
 bindsym $mod+Shift+t exec --no-startup-id ~/.config/i3/theme-menu.sh
