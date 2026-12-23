@@ -151,7 +151,7 @@ install_packages() {
 
       log "Installation des paquets..."
       # shellcheck disable=SC2086
-      run_root apt install -y         i3 i3-wm i3status i3lock xss-lock         rofi dunst picom feh         konsole xfce4-terminal thunar thunar-archive-plugin         network-manager-applet nm-connection-editor         polkitd pkexec         pavucontrol pulseaudio-utils alsa-utils         lxappearance qt5ct         fonts-dejavu fonts-font-awesome fonts-noto-color-emoji         papirus-icon-theme arc-theme         maim xdotool xinput xclip         brightnessctl playerctl         dex xsettingsd         gvfs-backends udiskie xfce4-clipman         python3 curl unzip         libnotify-bin $extra || warn "Certains paquets n'ont pas pu être installés (voir messages ci-dessus)."
+      run_root apt install -y         i3 i3-wm i3status i3lock xss-lock         rofi dunst picom feh         konsole xfce4-terminal thunar thunar-archive-plugin         network-manager-applet nm-connection-editor         polkitd pkexec         pavucontrol pulseaudio-utils alsa-utils         lxappearance qt5ct         fonts-dejavu fonts-font-awesome fonts-noto-color-emoji         papirus-icon-theme arc-theme         maim xdotool xinput xclip         brightnessctl playerctl         dex xsettingsd         gvfs-backends udiskie          python3 curl unzip         libnotify-bin $extra || warn "Certains paquets n'ont pas pu être installés (voir messages ci-dessus)."
 
       # Optionnels (ne doivent pas faire échouer l'install)
       run_root apt install -y xfce4-power-manager xfce4-screenshooter blueman arandr fonts-jetbrains-mono || true
@@ -159,17 +159,17 @@ install_packages() {
     arch)
       log "Installation des paquets (pacman)..."
       # shellcheck disable=SC2086
-      run_root pacman -Sy --needed --noconfirm         i3-wm i3status i3lock xss-lock         rofi dunst picom feh         konsole xfce4-terminal thunar thunar-archive-plugin         network-manager-applet nm-connection-editor         polkit         pavucontrol pulseaudio-utils alsa-utils         lxappearance qt5ct         ttf-dejavu ttf-font-awesome noto-fonts-emoji         papirus-icon-theme arc-gtk-theme         maim xdotool xorg-xinput xclip         brightnessctl playerctl         dex xsettingsd         gvfs udiskie xfce4-clipman         python curl unzip libnotify $extra || warn "Certains paquets n'ont pas pu être installés."
+      run_root pacman -Sy --needed --noconfirm         i3-wm i3status i3lock xss-lock         rofi dunst picom feh         konsole xfce4-terminal thunar thunar-archive-plugin         network-manager-applet nm-connection-editor         polkit         pavucontrol pulseaudio-utils alsa-utils         lxappearance qt5ct         ttf-dejavu ttf-font-awesome noto-fonts-emoji         papirus-icon-theme arc-gtk-theme         maim xdotool xorg-xinput xclip         brightnessctl playerctl         dex xsettingsd         gvfs udiskie          python curl unzip libnotify $extra || warn "Certains paquets n'ont pas pu être installés."
       ;;
     fedora)
       log "Installation des paquets (dnf)..."
       # shellcheck disable=SC2086
-      run_root dnf install -y         i3 i3status i3lock xss-lock         rofi dunst picom feh         konsole xfce4-terminal thunar thunar-archive-plugin         network-manager-applet nm-connection-editor         polkit         pavucontrol pulseaudio-utils alsa-utils         lxappearance qt5ct         dejavu-sans-mono-fonts fontawesome-fonts google-noto-emoji-fonts         papirus-icon-theme arc-theme         maim xdotool xinput xclip         brightnessctl playerctl         dex xsettingsd         gvfs udiskie xfce4-clipman         python3 curl unzip libnotify $extra || warn "Certains paquets n'ont pas pu être installés."
+      run_root dnf install -y         i3 i3status i3lock xss-lock         rofi dunst picom feh         konsole xfce4-terminal thunar thunar-archive-plugin         network-manager-applet nm-connection-editor         polkit         pavucontrol pulseaudio-utils alsa-utils         lxappearance qt5ct         dejavu-sans-mono-fonts fontawesome-fonts google-noto-emoji-fonts         papirus-icon-theme arc-theme         maim xdotool xinput xclip         brightnessctl playerctl         dex xsettingsd         gvfs udiskie          python3 curl unzip libnotify $extra || warn "Certains paquets n'ont pas pu être installés."
       ;;
     suse)
       log "Installation des paquets (zypper)..."
       # shellcheck disable=SC2086
-      run_root zypper --non-interactive install         i3 i3status i3lock xss-lock         rofi dunst picom feh         konsole xfce4-terminal thunar thunar-plugin-archive         NetworkManager-applet nm-connection-editor         polkit         pavucontrol pulseaudio-utils alsa-utils         lxappearance qt5ct         dejavu-fonts fontawesome-fonts noto-coloremoji-fonts         papirus-icon-theme arc-gtk-theme         maim xdotool xinput xclip         brightnessctl playerctl         dex xsettingsd         gvfs udiskie xfce4-clipman-plugin         python3 curl unzip libnotify-tools $extra || warn "Certains paquets n'ont pas pu être installés."
+      run_root zypper --non-interactive install         i3 i3status i3lock xss-lock         rofi dunst picom feh         konsole xfce4-terminal thunar thunar-plugin-archive         NetworkManager-applet nm-connection-editor         polkit         pavucontrol pulseaudio-utils alsa-utils         lxappearance qt5ct         dejavu-fonts fontawesome-fonts noto-coloremoji-fonts         papirus-icon-theme arc-gtk-theme         maim xdotool xinput xclip         brightnessctl playerctl         dex xsettingsd         gvfs udiskie          python3 curl unzip libnotify-tools $extra || warn "Certains paquets n'ont pas pu être installés."
       ;;
     *)
       warn "Famille OS non supportée automatiquement ($OS_ID). Installe les paquets manuellement (voir README)."
@@ -189,6 +189,7 @@ deploy_configs() {
   run cp -f "$REPO_DIR/config/i3/powermenu.sh" "$HOME/.config/i3/powermenu.sh"
   run cp -f "$REPO_DIR/config/i3/statusbar.sh" "$HOME/.config/i3/statusbar.sh"
   run cp -f "$REPO_DIR/config/i3/clipboard-menu.sh" "$HOME/.config/i3/clipboard-menu.sh"
+  run cp -f "$REPO_DIR/config/i3/clipboard-daemon.sh" "$HOME/.config/i3/clipboard-daemon.sh"
   run cp -f "$REPO_DIR/config/i3/toggle-keyboard.sh" "$HOME/.config/i3/toggle-keyboard.sh"
   run cp -f "$REPO_DIR/config/i3/lock.sh" "$HOME/.config/i3/lock.sh"
   run cp -f "$REPO_DIR/config/i3/theme-menu.sh" "$HOME/.config/i3/theme-menu.sh"

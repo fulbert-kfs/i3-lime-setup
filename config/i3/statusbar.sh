@@ -3,7 +3,6 @@ import json, subprocess, sys, os, threading
 
 I3STATUS = ["i3status", "-c", os.path.expanduser("~/.config/i3status/config")]
 POWER_CMD = os.path.expanduser("~/.config/i3/powermenu.sh")
-CLIPBOARD_CMD = os.path.expanduser("~/.config/i3/clipboard-menu.sh")
 STATE_FILE = os.path.expanduser("~/.config/i3-lime-setup/theme.env")
 DEFAULT_ACCENT = "#D2F04F"
 
@@ -37,9 +36,7 @@ def handle_clicks():
         name = ev.get("name")
         if name == "power" and ev.get("button") == 1:
             subprocess.Popen([POWER_CMD])
-        elif name == "clipboard" and ev.get("button") == 1:
-            subprocess.Popen([CLIPBOARD_CMD])
-
+        
 
 def main():
     accent = load_accent()
@@ -56,8 +53,7 @@ def main():
         )
     except Exception:
         sys.stdout.write(json.dumps([
-            {"full_text": " ⏻ ", "name": "power", "color": accent},
-            {"full_text": "  ", "name": "clipboard", "color": accent}
+            {"full_text": " ⏻ ", "name": "power", "color": accent}
         ]) + "\n")
         sys.stdout.flush()
         return
@@ -85,13 +81,6 @@ def main():
         if not isinstance(blocks, list):
             continue
 
-        clipboard_block = {
-            "full_text": "  ",
-            "name": "clipboard",
-            "color": accent,
-            "separator": True,
-            "separator_block_width": 10,
-        }
         power_block = {
             "full_text": " ⏻ ",
             "name": "power",
@@ -99,7 +88,7 @@ def main():
             "separator": True,
             "separator_block_width": 12,
         }
-        blocks = blocks + [power_block, clipboard_block]
+        blocks = blocks + [power_block]
 
         prefix = "" if first else ","
         sys.stdout.write(prefix + json.dumps(blocks, ensure_ascii=False) + "\n")

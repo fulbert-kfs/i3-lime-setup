@@ -92,7 +92,7 @@ Profils de paquets (`--profile`): `minimal`, `laptop`, `dev`, `pentest`.
 - **GTK/icônes** (Papirus, thème sombre/clair selon le thème)
 - **feh** (fond d'écran `~/Pictures/wallpapers/City_dark.png`)
 - **Lock** : script `~/.config/i3/lock.sh` synchronisé au thème (i3lock-color si dispo)
-- **Presse-papier** : `xfce4-clipman` + menu rofi (`Super+Shift+V`) + bouton dans la barre
+- **Presse-papier** : collecteur sans icône systray (`xclip`) + menu rofi (`Super+Shift+V`) + bouton dans la barre
 - Police de la barre : **0xProto Nerd Font Mono** (téléchargée automatiquement si absente)
 
 ## Raccourcis clavier

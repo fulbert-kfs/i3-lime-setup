@@ -64,9 +64,6 @@ bindsym $mod+Shift+d exec --no-startup-id rofi -show run
 # Window switcher
 bindsym $mod+Tab exec --no-startup-id rofi -show window
 
-# Clipboard history
-bindsym $mod+Shift+v exec --no-startup-id ~/.config/i3/clipboard-menu.sh
-
 # Theme switcher
 bindsym $mod+Shift+t exec --no-startup-id ~/.config/i3/theme-menu.sh
 

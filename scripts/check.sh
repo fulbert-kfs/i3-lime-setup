@@ -14,7 +14,7 @@ bash -n bin/i3-lime
 for f in scripts/*.sh lib/*.sh; do
   bash -n "$f"
 done
-for f in config/i3/altf4.sh config/i3/lock.sh config/i3/powermenu.sh config/i3/theme-menu.sh config/i3/toggle-keyboard.sh config/i3/touchpad-natural-scroll.sh config/i3/clipboard-menu.sh; do
+for f in config/i3/altf4.sh config/i3/lock.sh config/i3/powermenu.sh config/i3/theme-menu.sh config/i3/toggle-keyboard.sh config/i3/touchpad-natural-scroll.sh config/i3/clipboard-menu.sh config/i3/clipboard-daemon.sh; do
   bash -n "$f"
 done
 bash -n bin/i3-lime
@@ -32,7 +32,7 @@ required=(
   config/dunst/dunstrc config/picom/picom.conf config/gtk-3.0/settings.ini config/gtk-3.0/gtkrc-2.0
   config/konsole/konsolerc "config/konsole/Profile 1.profile"
   config/lightdm/lightdm-gtk-greeter.conf config/lightdm/slick-greeter.conf
-  config/i3/lock.sh config/i3/theme-menu.sh config/i3/powermenu.sh config/i3/statusbar.sh config/i3/clipboard-menu.sh
+  config/i3/lock.sh config/i3/theme-menu.sh config/i3/powermenu.sh config/i3/statusbar.sh config/i3/clipboard-menu.sh config/i3/clipboard-daemon.sh
   scripts/apply-theme.sh scripts/install-login.sh scripts/doctor.sh scripts/update.sh scripts/theme-menu.sh scripts/check.sh scripts/bootstrap.sh scripts/rollback.sh scripts/new-theme.sh scripts/set-colors.sh scripts/theme-preview.sh
   templates/theme.env.tmpl templates/Konsole.colorscheme.tmpl
   wallpapers/City_dark.png
