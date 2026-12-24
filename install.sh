@@ -188,6 +188,7 @@ deploy_configs() {
   run cp -f "$REPO_DIR/config/i3/touchpad-natural-scroll.sh" "$HOME/.config/i3/touchpad-natural-scroll.sh"
   run cp -f "$REPO_DIR/config/i3/powermenu.sh" "$HOME/.config/i3/powermenu.sh"
   run cp -f "$REPO_DIR/config/i3/statusbar.sh" "$HOME/.config/i3/statusbar.sh"
+  run cp -f "$REPO_DIR/config/i3/clipman-tray-order.sh" "$HOME/.config/i3/clipman-tray-order.sh"
   run cp -f "$REPO_DIR/config/i3/clipboard-menu.sh" "$HOME/.config/i3/clipboard-menu.sh"
   run cp -f "$REPO_DIR/config/i3/clipboard-daemon.sh" "$HOME/.config/i3/clipboard-daemon.sh"
   run cp -f "$REPO_DIR/config/i3/toggle-keyboard.sh" "$HOME/.config/i3/toggle-keyboard.sh"
