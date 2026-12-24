@@ -197,8 +197,9 @@ for_window [title="Picture-in-Picture"] sticky enable
 bar {
         status_command ~/.config/i3/statusbar.sh
         position bottom
-        height 16
+        height 20
         tray_output primary
+        tray_padding 4
         font pango:0xProto Nerd Font Mono 9
         separator_symbol " │ "
         colors {
